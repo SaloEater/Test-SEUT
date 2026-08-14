@@ -67,7 +67,7 @@
             <!-- Real state machine. AC_BlackWidowStatic is the diagnostic sibling:
                  one state, no transitions, walk clip on loop - swap to it to find
                  out whether a clip plays at all, independently of any variable. -->
-            <AnimationController>BlackWidow</AnimationController>
+            <AnimationController>BlackWidowStatic</AnimationController>
 
             <!-- MIRRORS VANILLA. Must match SupportedSkeletons in
                  Animations_BlackWidow.sbc.
