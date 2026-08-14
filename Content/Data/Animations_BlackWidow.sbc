@@ -21,7 +21,9 @@
         that fails silently later.
 
         SupportedSkeletons must match <Skeleton> in Characters_BlackWidow.sbc.
-        Both are arbitrary matched strings; they only have to agree.
+        Both are arbitrary matched strings; they only have to agree. Set to the
+        vanilla value "Arachnid" so nothing in this mod diverges from Space_spider
+        without a reason.
         ==========================================================================
         -->
 
@@ -37,7 +39,7 @@
             <ClipIndex>0</ClipIndex>
             <InfluenceArea>Body</InfluenceArea>
             <Public>false</Public>
-            <SupportedSkeletons>BlackWidow</SupportedSkeletons>
+            <SupportedSkeletons>Arachnid</SupportedSkeletons>
         </Animation>
 
     </Animations>

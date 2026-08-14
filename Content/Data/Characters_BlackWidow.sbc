@@ -62,27 +62,39 @@
 
             <Name>BlackWidow</Name>
 
-            <!-- DIAGNOSTIC: vanilla spider model, to re-confirm the baseline.
-                 Cube:    Models\Characters\Cube.mwm
-                 Spider:  Models\Characters\BlackWidow\BlackWidow.mwm -->
             <Model>Models\Characters\BlackWidow\BlackWidow.mwm</Model>
-            <!-- DIAGNOSTIC: pointing at the static controller, which applies no
-                 clips and no foot IK, to find out whether the stretched-polygon
-                 problem comes from the animations or from the mesh itself.
-                 Set back to "BlackWidow" to restore the real state machine. -->
+
+            <!-- Real state machine. AC_BlackWidowStatic is the diagnostic sibling:
+                 one state, no transitions, walk clip on loop - swap to it to find
+                 out whether a clip plays at all, independently of any variable. -->
             <AnimationController>BlackWidow</AnimationController>
-            <!-- Must match SupportedSkeletons in Animations_BlackWidow.sbc.
-                 Vanilla only ever uses Arachnid / Humanoid / Tetrapod_simple,
-                 and the working workshop creature mod reuses Tetrapod_simple
-                 rather than inventing a name - so stick to the known set. -->
-            <Skeleton>BlackWidow</Skeleton>
+
+            <!-- MIRRORS VANILLA. Must match SupportedSkeletons in
+                 Animations_BlackWidow.sbc.
+
+                 This is a free-form key, NOT a fixed enum - "Arachnid" is never
+                 defined anywhere in Content/Data, it appears only as a <Skeleton>
+                 value and a <SupportedSkeletons> value. Any string works provided
+                 both sides agree, and this mod's AC bypasses AnimationDefinition
+                 entirely, so the field does nothing for us either way.
+                 It is set to the vanilla value regardless: matching the known-good
+                 spider everywhere is worth more right now than being clever. -->
+            <Skeleton>Arachnid</Skeleton>
 
             <DeathSoundName>ArcBotSpiderDeath</DeathSoundName>
+            <HeadServerOffset>0.25</HeadServerOffset>
             <LoopingFootsteps>true</LoopingFootsteps>
             <PhysicalMaterial>Spider</PhysicalMaterial>
 
-            <MaxHealth>120</MaxHealth>
-            <Mass>150</Mass>
+            <!-- ##### MIRRORING VANILLA Space_spider WHILE DEBUGGING #####
+                 Intended BlackWidow tuning, to restore once it animates:
+                     MaxHealth 120, Mass 150, CharacterCollisionScale 1.8,
+                     speeds 7/6/6/4, DeadBodyShape 1.2/0.3/1.2
+                 It is the heavy of the set; these are placeholders, not a design
+                 change. Mass is kept in the mirror because it genuinely affects
+                 physics, and physics is what feeds the animation speed variable. -->
+            <MaxHealth>20</MaxHealth>
+            <Mass>100</Mass>
             <LootingTime>45</LootingTime>
 
             <EnableFirstPersonView>false</EnableFirstPersonView>
@@ -126,12 +138,23 @@
                  tree needs to trigger Attack; not needed for locomotion. -->
             <AnimationMappings>
                 <Mapping Name="Idle" AnimationSubtypeName="BlackWidowWalk" />
-                <Mapping Name="Walk" AnimationSubtypeName="BlackWidowWalk" />
                 <Mapping Name="Run" AnimationSubtypeName="BlackWidowWalk" />
                 <Mapping Name="RunBack" AnimationSubtypeName="BlackWidowWalk" />
+                <Mapping Name="RunLeftBack" AnimationSubtypeName="BlackWidowWalk" />
+                <Mapping Name="RunRightBack" AnimationSubtypeName="BlackWidowWalk" />
+                <Mapping Name="RunLeft" AnimationSubtypeName="BlackWidowWalk" />
+                <Mapping Name="RunRight" AnimationSubtypeName="BlackWidowWalk" />
+                <Mapping Name="RunLeftFront" AnimationSubtypeName="BlackWidowWalk" />
+                <Mapping Name="RunRightFront" AnimationSubtypeName="BlackWidowWalk" />
+                <Mapping Name="Walk" AnimationSubtypeName="BlackWidowWalk" />
                 <Mapping Name="WalkBack" AnimationSubtypeName="BlackWidowWalk" />
+                <Mapping Name="WalkLeftBack" AnimationSubtypeName="BlackWidowWalk" />
+                <Mapping Name="WalkRightBack" AnimationSubtypeName="BlackWidowWalk" />
                 <Mapping Name="StrafeLeft" AnimationSubtypeName="BlackWidowWalk" />
                 <Mapping Name="StrafeRight" AnimationSubtypeName="BlackWidowWalk" />
+                <Mapping Name="WalkLeftFront" AnimationSubtypeName="BlackWidowWalk" />
+                <Mapping Name="WalkRightFront" AnimationSubtypeName="BlackWidowWalk" />
+                <Mapping Name="Died" AnimationSubtypeName="BlackWidowWalk" />
             </AnimationMappings>
 
             <Inventory>
@@ -143,16 +166,16 @@
                  5m leg span sprinting at 14 m/s would look wrong. Tune once it
                  actually walks. -->
             <MaxSlope>90</MaxSlope>
-            <MaxSprintSpeed>7</MaxSprintSpeed>
-            <MaxRunSpeed>6</MaxRunSpeed>
-            <MaxBackrunSpeed>6</MaxBackrunSpeed>
-            <MaxRunStrafingSpeed>4</MaxRunStrafingSpeed>
-            <MaxWalkSpeed>6</MaxWalkSpeed>
-            <MaxBackwalkSpeed>6</MaxBackwalkSpeed>
-            <MaxWalkStrafingSpeed>4</MaxWalkStrafingSpeed>
-            <MaxCrouchWalkSpeed>6</MaxCrouchWalkSpeed>
-            <MaxCrouchBackwalkSpeed>6</MaxCrouchBackwalkSpeed>
-            <MaxCrouchStrafingSpeed>4</MaxCrouchStrafingSpeed>
+            <MaxSprintSpeed>11</MaxSprintSpeed>
+            <MaxRunSpeed>10</MaxRunSpeed>
+            <MaxBackrunSpeed>10</MaxBackrunSpeed>
+            <MaxRunStrafingSpeed>6</MaxRunStrafingSpeed>
+            <MaxWalkSpeed>10</MaxWalkSpeed>
+            <MaxBackwalkSpeed>10</MaxBackwalkSpeed>
+            <MaxWalkStrafingSpeed>6</MaxWalkStrafingSpeed>
+            <MaxCrouchWalkSpeed>10</MaxCrouchWalkSpeed>
+            <MaxCrouchBackwalkSpeed>10</MaxCrouchBackwalkSpeed>
+            <MaxCrouchStrafingSpeed>6</MaxCrouchStrafingSpeed>
 
             <VerticalPositionFlyingOnly>false</VerticalPositionFlyingOnly>
             <UseOnlyWalking>false</UseOnlyWalking>
@@ -172,7 +195,7 @@
                  All still guesses; measure in game and tune. -->
             <CharacterHeadSize>0.35</CharacterHeadSize>
             <CharacterHeadHeight>0.0</CharacterHeadHeight>
-            <CharacterCollisionScale>1.8</CharacterCollisionScale>
+            <CharacterCollisionScale>1.6</CharacterCollisionScale>
 
             <BoneSet>
                 <Name>Body</Name>
@@ -237,7 +260,7 @@
             </RagdollBonesMappings>
 
             <DeadBodyShape>
-                <BoxShapeScale x="1.2" y="0.3" z="1.2" />
+                <BoxShapeScale x="2" y="0.35" z="2" />
                 <RelativeCenterOfMass x="0" y="0" z="0" />
                 <RelativeShapeTranslation x="0" y="-0.5" z="0" />
                 <Friction>20</Friction>
