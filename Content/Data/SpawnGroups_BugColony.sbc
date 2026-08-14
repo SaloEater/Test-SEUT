@@ -27,6 +27,14 @@
         ==========================================================================
         -->
 
+        <!-- FACTION: this must be the faction DEFINITION SubtypeId, not its Tag.
+             Factions.sbc declares <Faction Tag="SPID"> with <SubtypeId>Spiders</SubtypeId>.
+             Passing "SPID" here made every planetary spawn fail with
+                 No definition 'MyObjectBuilder_FactionDefinition/SPID'
+                 SpawnPlanetaryInstallation failed: couldn't resolve ownership
+             which is why no encounter ever appeared. The bot's <FactionTag> field
+             is different - that one genuinely takes the tag. -->
+
         <!-- ============================ surface hive ============================ -->
         <SpawnGroup>
             <Id Type="MyObjectBuilder_SpawnGroupDefinition" Subtype="BugHive_Surface" />
@@ -45,7 +53,7 @@
                 <Prefab SubtypeId="BugHive_Minimal" />
             </Prefabs>
             <Factions>
-                <SubtypeId>SPID</SubtypeId>
+                <SubtypeId>Spiders</SubtypeId>
             </Factions>
             <RandomizedPaint>false</RandomizedPaint>
             <PlanetaryInstallationSettings>
@@ -70,7 +78,7 @@
             <Frequency>1000</Frequency>
             <ReactorsOn>true</ReactorsOn>
             <Factions>
-                <SubtypeId>SPID</SubtypeId>
+                <SubtypeId>Spiders</SubtypeId>
             </Factions>
 
             <GlobalEncounterSettings>
@@ -117,7 +125,7 @@
             <Frequency>1</Frequency>
             <ReactorsOn>true</ReactorsOn>
             <Factions>
-                <SubtypeId>SPID</SubtypeId>
+                <SubtypeId>Spiders</SubtypeId>
             </Factions>
             <Prefabs>
                 <Prefab SubtypeId="BugHive_Minimal">

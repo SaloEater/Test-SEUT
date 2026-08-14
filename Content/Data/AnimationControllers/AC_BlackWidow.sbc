@@ -34,16 +34,13 @@
     match nothing. A mismatch plays nothing and logs nothing.
 
     Re-read these after ANY re-export: renaming the armature object changes every
-    id. The mesh currently exports as "02_Spinnen Armature.001" while the
-    animations export as "02_Spinnen Armature" - there is a duplicate armature in
-    the .blend worth cleaning up.
+    id, and a mismatch plays nothing silently.
 
     ..........................................................................
-    UNUSED CLIPS still in the file, available when wanted:
+    UNUSED CLIPS in the file, available when wanted:
 
         walk_ani_back, run_ani_back, walk_left, walk_right, run_left, run_right
-        Attack, Jump, fall, die 2, warte_pose
-        walk_ani_vor.001 / .002   (duplicate actions in the .blend)
+        Attack, Jump, fall, die 2
 
     Directional strafes need movement-direction variables the AC condition set
     does not obviously expose (only speed, dead, @animationfinished and
@@ -52,15 +49,14 @@
     Characters_BlackWidow.sbc - driven by the behaviour tree, not by speed.
 
     ..........................................................................
-    WHY DIFFERENT FILES PER STATE
+    ONE ANIMATION FILE
 
-    SEUT baked ALL 16 clips into EVERY animation .mwm - the four exports are the
-    same size with identical clip lists, differing only by hash. So any one file
-    would do. Locomotion is taken from BlackWidow_walk_forward.mwm and death from
-    BlackWidow_death.mwm on the assumption that each export's namesake clip is
-    the one most likely to be correct. If a clip misbehaves, the same name in
-    another file is a free thing to try.
-    ..........................................................................
+    All 14 clips live in BlackWidow_animations.mwm, so every node points there.
+    An earlier export produced four separate files (walk_forward, walk_backward,
+    attack, death) that each contained ALL the clips anyway - identical size and
+    clip list, differing only by hash. The single file is the same thing without
+    the redundancy.
+
     ==========================================================================
     -->
 
@@ -74,42 +70,42 @@
          silently break foot tracking on that leg. -->
     <FootIkChains>
       <FootIkChain>
-        <FootBone>v_B3_L</FootBone>
+        <FootBone>SE_RigLv_B3</FootBone>
         <ChainLength>3</ChainLength>
         <AlignBoneWithTerrain>false</AlignBoneWithTerrain>
       </FootIkChain>
       <FootIkChain>
-        <FootBone>v_B3_R</FootBone>
+        <FootBone>SE_RigLv2_B3</FootBone>
         <ChainLength>3</ChainLength>
         <AlignBoneWithTerrain>false</AlignBoneWithTerrain>
       </FootIkChain>
       <FootIkChain>
-        <FootBone>v2_B3_L</FootBone>
+        <FootBone>SE_RigLv3_B3</FootBone>
         <ChainLength>3</ChainLength>
         <AlignBoneWithTerrain>false</AlignBoneWithTerrain>
       </FootIkChain>
       <FootIkChain>
-        <FootBone>v2_B3_R</FootBone>
+        <FootBone>SE_RigLv4_B3</FootBone>
         <ChainLength>3</ChainLength>
         <AlignBoneWithTerrain>false</AlignBoneWithTerrain>
       </FootIkChain>
       <FootIkChain>
-        <FootBone>v3_B3_L</FootBone>
+        <FootBone>SE_RigRv_B3</FootBone>
         <ChainLength>3</ChainLength>
         <AlignBoneWithTerrain>false</AlignBoneWithTerrain>
       </FootIkChain>
       <FootIkChain>
-        <FootBone>v3_B3_R</FootBone>
+        <FootBone>SE_RigRv2_B3</FootBone>
         <ChainLength>3</ChainLength>
         <AlignBoneWithTerrain>false</AlignBoneWithTerrain>
       </FootIkChain>
       <FootIkChain>
-        <FootBone>v4_B3_L</FootBone>
+        <FootBone>SE_RigRv3_B3</FootBone>
         <ChainLength>3</ChainLength>
         <AlignBoneWithTerrain>false</AlignBoneWithTerrain>
       </FootIkChain>
       <FootIkChain>
-        <FootBone>v4_B3_R</FootBone>
+        <FootBone>SE_RigRv4_B3</FootBone>
         <ChainLength>3</ChainLength>
         <AlignBoneWithTerrain>false</AlignBoneWithTerrain>
       </FootIkChain>
@@ -136,7 +132,7 @@
               <EdPos><X>0</X><Y>0</Y></EdPos>
               <Child xsi:type="MyObjectBuilder_AnimationTreeNodeTrack">
                 <EdPos><X>250</X><Y>0</Y></EdPos>
-                <PathToModel>Models\Characters\BlackWidow\BlackWidow_walk_forward.mwm</PathToModel>
+                <PathToModel>Models\Characters\BlackWidow\BlackWidow_animations.mwm</PathToModel>
                 <AnimationName>02_Spinnen Armature|warte_pose</AnimationName>
                 <Loop>true</Loop>
                 <Speed>1</Speed>
@@ -153,7 +149,7 @@
               <EdPos><X>0</X><Y>0</Y></EdPos>
               <Child xsi:type="MyObjectBuilder_AnimationTreeNodeTrack">
                 <EdPos><X>250</X><Y>0</Y></EdPos>
-                <PathToModel>Models\Characters\BlackWidow\BlackWidow_walk_forward.mwm</PathToModel>
+                <PathToModel>Models\Characters\BlackWidow\BlackWidow_animations.mwm</PathToModel>
                 <AnimationName>02_Spinnen Armature|walk_ani_vor</AnimationName>
                 <Loop>true</Loop>
                 <Speed>1</Speed>
@@ -170,7 +166,7 @@
               <EdPos><X>0</X><Y>0</Y></EdPos>
               <Child xsi:type="MyObjectBuilder_AnimationTreeNodeTrack">
                 <EdPos><X>250</X><Y>0</Y></EdPos>
-                <PathToModel>Models\Characters\BlackWidow\BlackWidow_walk_forward.mwm</PathToModel>
+                <PathToModel>Models\Characters\BlackWidow\BlackWidow_animations.mwm</PathToModel>
                 <AnimationName>02_Spinnen Armature|run_ani_vor</AnimationName>
                 <Loop>true</Loop>
                 <Speed>1</Speed>
@@ -187,7 +183,7 @@
               <EdPos><X>0</X><Y>0</Y></EdPos>
               <Child xsi:type="MyObjectBuilder_AnimationTreeNodeTrack">
                 <EdPos><X>250</X><Y>0</Y></EdPos>
-                <PathToModel>Models\Characters\BlackWidow\BlackWidow_death.mwm</PathToModel>
+                <PathToModel>Models\Characters\BlackWidow\BlackWidow_animations.mwm</PathToModel>
                 <AnimationName>02_Spinnen Armature|die</AnimationName>
                 <Loop>false</Loop>
                 <Speed>1</Speed>
@@ -229,7 +225,7 @@
           <Transition From="Walk" To="Run" TimeInSec="0.2" Sync="Restart">
             <Conditions>
               <Conjunction>
-                <Condition Lhs="speed" Op="Greater" Rhs="4" />
+                <Condition Lhs="speed" Op="Greater" Rhs="3" />
               </Conjunction>
             </Conditions>
             <Priority>2</Priority>
@@ -238,7 +234,7 @@
           <Transition From="Run" To="Walk" TimeInSec="0.2" Sync="Restart">
             <Conditions>
               <Conjunction>
-                <Condition Lhs="speed" Op="Less" Rhs="4" />
+                <Condition Lhs="speed" Op="Less" Rhs="3" />
               </Conjunction>
             </Conditions>
             <Priority>3</Priority>
@@ -247,7 +243,7 @@
           <Transition From="Walk" To="Idle" TimeInSec="0.2" Sync="Restart">
             <Conditions>
               <Conjunction>
-                <Condition Lhs="speed" Op="Less" Rhs="0.1" />
+                <Condition Lhs="speed" Op="Less" Rhs="0.05" />
               </Conjunction>
             </Conditions>
             <Priority>3</Priority>

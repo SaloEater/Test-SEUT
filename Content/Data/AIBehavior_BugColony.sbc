@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Definitions xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <AIBehaviors>
+
+    <!--
+    ==========================================================================
+    BugColonyWander - walk around. Nothing else.
+
+    BEHAVIOUR CLASS: Spider.
+
+    This tree was originally written against Wolf, using Wander + Idle. Neither
+    action exists on the Spider class, so switching BehaviorType meant rewriting
+    it. Action vocabularies are per class and barely overlap:
+
+        Wolf-only   : Wander, Idle, RunAway, IsRunningAway, GotoTarget,
+                      IsHealthAboveThreshold
+        Spider-only : Burrow, Deburrow, Teleport, SetBoolean, IsTrue, IsFalse,
+                      GotoRandomLocation, SetRandomLocationAsTarget,
+                      GotoTargetNoPathfinding, ClearUnreachableEntities, ...
+
+    Note Spider has NO Idle action at all, which is why the structure below
+    differs from the Wolf version rather than being a direct translation.
+
+    HOW IT WORKS - lifted from vanilla SpiderBehavior's own wander branch:
+
+        Selector (stops at first child that succeeds)
+        |- IsAtTargetPosition(5)      arrived? then nothing to do this tick
+        |- GotoRandomLocation         otherwise keep walking to current target
+        `- Sequence
+           |- SetRandomLocationAsTarget    no target yet: pick one
+           `- GotoTargetNoPathfinding(1,false)   and start moving
+
+    DELIBERATELY NO Burrow. Vanilla SpiderBehavior opens by setting burrowed=true
+    and calling Burrow, and emerges by playing a Deburrow clip. We have no burrow
+    or deburrow animation, so a creature that burrowed would never come back up -
+    it spawns, reports success, and is never seen. Leaving the action out avoids
+    the whole subsystem.
+
+    Burrowing is worth revisiting for hive bugs erupting from the ground, but it
+    needs those two clips authored first.
+    ==========================================================================
+    -->
+
+    <AIBehavior xsi:type="MyObjectBuilder_BehaviorTreeDefinition">
+      <Id Type="MyObjectBuilder_BehaviorTreeDefinition" Subtype="BugColonyWander" />
+      <FirstNode xsi:type="MyObjectBuilder_BehaviorTreeSelectorNode">
+        <BTNodes>
+
+          <!-- ARRIVED: immediately choose somewhere new and set off again.
+
+               This branch is the difference between our tree and vanilla's, and
+               it is REQUIRED for a wanderer that is actually visible.
+
+               Vanilla's wander selector opens with a bare IsAtTargetPosition
+               node. A Selector returns on its first success, so once the spider
+               is within the radius that node succeeds on EVERY tick and the
+               selector never reaches the branch that picks a new destination -
+               the creature walks once, arrives and stands still forever.
+
+               That is fine in vanilla because this whole selector only runs
+               inside the Burrow branch: the spider is underground, so nobody
+               ever sees it stop. Copying the structure to a surface creature
+               copied a deadlock along with it, which is exactly what happened -
+               BlackWidow walked off in one random direction and idled there
+               permanently.
+
+               Wrapping the test in a Sequence inverts the meaning from "stop
+               because we arrived" to "we arrived, so go again". -->
+          <BTNode xsi:type="MyObjectBuilder_BehaviorTreeSequenceNode">
+            <BTNodes>
+              <BTNode xsi:type="MyObjectBuilder_BehaviorTreeActionNode">
+                <ActionName>IsAtTargetPosition</ActionName>
+                <Parameters>
+                  <Parameter xsi:type="FloatType" FloatValue="5" />
+                </Parameters>
+              </BTNode>
+              <BTNode xsi:type="MyObjectBuilder_BehaviorTreeActionNode">
+                <ActionName>SetRandomLocationAsTarget</ActionName>
+              </BTNode>
+              <BTNode xsi:type="MyObjectBuilder_BehaviorTreeActionNode">
+                <ActionName>GotoTargetNoPathfinding</ActionName>
+                <Parameters>
+                  <Parameter xsi:type="FloatType" FloatValue="1" />
+                  <Parameter xsi:type="BoolType" BoolValue="false" />
+                </Parameters>
+              </BTNode>
+            </BTNodes>
+            <Name>RepickOnArrival</Name>
+            <IsMemorable>true</IsMemorable>
+          </BTNode>
+
+          <!-- STILL TRAVELLING: keep walking to the destination already chosen. -->
+          <BTNode xsi:type="MyObjectBuilder_BehaviorTreeActionNode">
+            <ActionName>GotoRandomLocation</ActionName>
+          </BTNode>
+
+          <BTNode xsi:type="MyObjectBuilder_BehaviorTreeSequenceNode">
+            <BTNodes>
+              <BTNode xsi:type="MyObjectBuilder_BehaviorTreeActionNode">
+                <ActionName>SetRandomLocationAsTarget</ActionName>
+              </BTNode>
+              <BTNode xsi:type="MyObjectBuilder_BehaviorTreeActionNode">
+                <ActionName>GotoTargetNoPathfinding</ActionName>
+                <Parameters>
+                  <Parameter xsi:type="FloatType" FloatValue="1" />
+                  <Parameter xsi:type="BoolType" BoolValue="false" />
+                </Parameters>
+              </BTNode>
+            </BTNodes>
+            <Name>PickNewLocation</Name>
+            <IsMemorable>true</IsMemorable>
+          </BTNode>
+
+        </BTNodes>
+
+        <!-- Every composite node in vanilla carries a Name; the editor keys on it. -->
+        <Name>WanderOrIdle</Name>
+
+        <!-- REQUIRED for the world to save.
+             Without any memorable node this tree produces no bot memory, and
+             autosave dies every 5 minutes with
+                 NullReferenceException at MyBotMemory.GetObjectBuilder()
+                 -> MyAgentBot.GetObjectBuilder -> MyAIComponent.GetObjectBuilder
+             i.e. the world cannot be saved at all while one of these bots exists.
+             Vanilla trees carry IsMemorable on their composites (DeerBehavior in
+             the workshop creature mod has five). -->
+        <IsMemorable>true</IsMemorable>
+      </FirstNode>
+
+      <!-- REQUIRED, and must match <BehaviorType> in Bots_BlackWidow.sbc.
+           Omitting it crashes the VRage BehaviorTree editor with
+           "no key found in dictionary" - it has nothing to resolve actions against. -->
+      <Behavior>Spider</Behavior>
+    </AIBehavior>
+
+  </AIBehaviors>
+</Definitions>

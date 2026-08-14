@@ -45,9 +45,12 @@
         and re-check, because SE does not validate bone names: a stale name here
         does not error, the affected feature just silently stops working.
 
-        SKELETON: "BlackWidow" is an arbitrary matched string. It only has to agree
-        with SupportedSkeletons on any AnimationDefinition we write later. It does
-        NOT need to be a name SE knows.
+        SKELETON: this was originally set to "BlackWidow" on the assumption that it
+        is an arbitrary string only needing to agree with SupportedSkeletons. That
+        assumption was never tested. Vanilla uses exactly three values - Arachnid,
+        Humanoid, Tetrapod_simple - and the working workshop creature mod
+        (2170447225) reuses vanilla "Tetrapod_simple" for its cow/horse/sheep rather
+        than inventing one. Stick to the known set; ours is Arachnid.
         ==========================================================================
         -->
 
@@ -59,17 +62,19 @@
 
             <Name>BlackWidow</Name>
 
-            <!-- DIAGNOSTIC: pointing at the 4KB test cube (6 bones, 24 verts)
-                 instead of the spider, to reproduce the export pipeline in the
-                 smallest possible file.
-                 Restore with:
-                 Models\Characters\BlackWidow\BlackWidow.mwm -->
-            <Model>Models\Characters\Cube.mwm</Model>
+            <!-- DIAGNOSTIC: vanilla spider model, to re-confirm the baseline.
+                 Cube:    Models\Characters\Cube.mwm
+                 Spider:  Models\Characters\BlackWidow\BlackWidow.mwm -->
+            <Model>Models\Characters\BlackWidow\BlackWidow.mwm</Model>
             <!-- DIAGNOSTIC: pointing at the static controller, which applies no
                  clips and no foot IK, to find out whether the stretched-polygon
                  problem comes from the animations or from the mesh itself.
                  Set back to "BlackWidow" to restore the real state machine. -->
-            <AnimationController>BlackWidowStatic</AnimationController>
+            <AnimationController>BlackWidow</AnimationController>
+            <!-- Must match SupportedSkeletons in Animations_BlackWidow.sbc.
+                 Vanilla only ever uses Arachnid / Humanoid / Tetrapod_simple,
+                 and the working workshop creature mod reuses Tetrapod_simple
+                 rather than inventing a name - so stick to the known set. -->
             <Skeleton>BlackWidow</Skeleton>
 
             <DeathSoundName>ArcBotSpiderDeath</DeathSoundName>
@@ -106,8 +111,8 @@
                  BONE; it has no way to know about RootNode, which only exists after
                  export. Do not trust its ModelRootBoneName guess. -->
             <ModelRootBoneName>RootNode</ModelRootBoneName>
-            <HeadBone>Bone</HeadBone>
-            <SpineBone>Bone.002</SpineBone>
+            <HeadBone>Body</HeadBone>
+            <SpineBone>Body2</SpineBone>
 
             <!-- These feed the "play animation BY NAME" path used by behaviour-tree
                  actions. The AC state machine does NOT read them - it references
@@ -170,7 +175,7 @@
             <CharacterCollisionScale>1.8</CharacterCollisionScale>
 
             <BoneSet>
-                <Name>Bone</Name>
+                <Name>Body</Name>
             </BoneSet>
 
             <InitialAnimation>Idle</InitialAnimation>
@@ -187,9 +192,48 @@
             parent/child pair; "rear" covers the body mass.
             -->
             <RagdollBonesMappings>
-                <BoneSet><Name>Bone</Name><Bones>Armature Bone</Bones><CollisionRadius>0.2</CollisionRadius></BoneSet>
-                <BoneSet><Name>Bone.002</Name><Bones>Bone Bone.002</Bones><CollisionRadius>0.2</CollisionRadius></BoneSet>
-                <BoneSet><Name>Bone.001</Name><Bones>Armature Bone.001</Bones><CollisionRadius>0.2</CollisionRadius></BoneSet>
+
+                <!-- Torso chain; Body2 is the abdomen. -->
+                <BoneSet><Name>Body.002</Name><Bones>Body.003 Body.002</Bones><CollisionRadius>0.2</CollisionRadius></BoneSet>
+                <BoneSet><Name>Body</Name><Bones>Body.002 Body</Bones><CollisionRadius>0.2</CollisionRadius></BoneSet>
+                <BoneSet><Name>Body2</Name><Bones>Body Body2</Bones><CollisionRadius>0.3</CollisionRadius></BoneSet>
+
+                <!-- Left side: Zahn = fang, FU = pedipalp, v/v2/v3/v4 = legs -->
+                <BoneSet><Name>SE_RigLZahn</Name><Bones>Body SE_RigLZahn</Bones><CollisionRadius>0.05</CollisionRadius></BoneSet>
+                <BoneSet><Name>SE_RigLFU_1</Name><Bones>Body SE_RigLFU_1</Bones><CollisionRadius>0.05</CollisionRadius></BoneSet>
+                <BoneSet><Name>SE_RigLFU_2</Name><Bones>SE_RigLFU_1 SE_RigLFU_2</Bones><CollisionRadius>0.05</CollisionRadius></BoneSet>
+                <BoneSet><Name>SE_RigLFU_3</Name><Bones>SE_RigLFU_2 SE_RigLFU_3</Bones><CollisionRadius>0.05</CollisionRadius></BoneSet>
+                <BoneSet><Name>SE_RigLv_B1</Name><Bones>Body SE_RigLv_B1</Bones><CollisionRadius>0.1</CollisionRadius></BoneSet>
+                <BoneSet><Name>SE_RigLv_B2</Name><Bones>SE_RigLv_B1 SE_RigLv_B2</Bones><CollisionRadius>0.1</CollisionRadius></BoneSet>
+                <BoneSet><Name>SE_RigLv_B3</Name><Bones>SE_RigLv_B2 SE_RigLv_B3</Bones><CollisionRadius>0.1</CollisionRadius></BoneSet>
+                <BoneSet><Name>SE_RigLv2_B1</Name><Bones>Body SE_RigLv2_B1</Bones><CollisionRadius>0.1</CollisionRadius></BoneSet>
+                <BoneSet><Name>SE_RigLv2_B2</Name><Bones>SE_RigLv2_B1 SE_RigLv2_B2</Bones><CollisionRadius>0.1</CollisionRadius></BoneSet>
+                <BoneSet><Name>SE_RigLv2_B3</Name><Bones>SE_RigLv2_B2 SE_RigLv2_B3</Bones><CollisionRadius>0.1</CollisionRadius></BoneSet>
+                <BoneSet><Name>SE_RigLv3_B1</Name><Bones>Body SE_RigLv3_B1</Bones><CollisionRadius>0.1</CollisionRadius></BoneSet>
+                <BoneSet><Name>SE_RigLv3_B2</Name><Bones>SE_RigLv3_B1 SE_RigLv3_B2</Bones><CollisionRadius>0.1</CollisionRadius></BoneSet>
+                <BoneSet><Name>SE_RigLv3_B3</Name><Bones>SE_RigLv3_B2 SE_RigLv3_B3</Bones><CollisionRadius>0.1</CollisionRadius></BoneSet>
+                <BoneSet><Name>SE_RigLv4_B1</Name><Bones>Body SE_RigLv4_B1</Bones><CollisionRadius>0.1</CollisionRadius></BoneSet>
+                <BoneSet><Name>SE_RigLv4_B2</Name><Bones>SE_RigLv4_B1 SE_RigLv4_B2</Bones><CollisionRadius>0.1</CollisionRadius></BoneSet>
+                <BoneSet><Name>SE_RigLv4_B3</Name><Bones>SE_RigLv4_B2 SE_RigLv4_B3</Bones><CollisionRadius>0.1</CollisionRadius></BoneSet>
+
+                <!-- Right side: Zahn = fang, FU = pedipalp, v/v2/v3/v4 = legs -->
+                <BoneSet><Name>SE_RigRZahn</Name><Bones>Body SE_RigRZahn</Bones><CollisionRadius>0.05</CollisionRadius></BoneSet>
+                <BoneSet><Name>SE_RigRFU_1</Name><Bones>Body SE_RigRFU_1</Bones><CollisionRadius>0.05</CollisionRadius></BoneSet>
+                <BoneSet><Name>SE_RigRFU_2</Name><Bones>SE_RigRFU_1 SE_RigRFU_2</Bones><CollisionRadius>0.05</CollisionRadius></BoneSet>
+                <BoneSet><Name>SE_RigRFU_3</Name><Bones>SE_RigRFU_2 SE_RigRFU_3</Bones><CollisionRadius>0.05</CollisionRadius></BoneSet>
+                <BoneSet><Name>SE_RigRv_B1</Name><Bones>Body SE_RigRv_B1</Bones><CollisionRadius>0.1</CollisionRadius></BoneSet>
+                <BoneSet><Name>SE_RigRv_B2</Name><Bones>SE_RigRv_B1 SE_RigRv_B2</Bones><CollisionRadius>0.1</CollisionRadius></BoneSet>
+                <BoneSet><Name>SE_RigRv_B3</Name><Bones>SE_RigRv_B2 SE_RigRv_B3</Bones><CollisionRadius>0.1</CollisionRadius></BoneSet>
+                <BoneSet><Name>SE_RigRv2_B1</Name><Bones>Body SE_RigRv2_B1</Bones><CollisionRadius>0.1</CollisionRadius></BoneSet>
+                <BoneSet><Name>SE_RigRv2_B2</Name><Bones>SE_RigRv2_B1 SE_RigRv2_B2</Bones><CollisionRadius>0.1</CollisionRadius></BoneSet>
+                <BoneSet><Name>SE_RigRv2_B3</Name><Bones>SE_RigRv2_B2 SE_RigRv2_B3</Bones><CollisionRadius>0.1</CollisionRadius></BoneSet>
+                <BoneSet><Name>SE_RigRv3_B1</Name><Bones>Body SE_RigRv3_B1</Bones><CollisionRadius>0.1</CollisionRadius></BoneSet>
+                <BoneSet><Name>SE_RigRv3_B2</Name><Bones>SE_RigRv3_B1 SE_RigRv3_B2</Bones><CollisionRadius>0.1</CollisionRadius></BoneSet>
+                <BoneSet><Name>SE_RigRv3_B3</Name><Bones>SE_RigRv3_B2 SE_RigRv3_B3</Bones><CollisionRadius>0.1</CollisionRadius></BoneSet>
+                <BoneSet><Name>SE_RigRv4_B1</Name><Bones>Body SE_RigRv4_B1</Bones><CollisionRadius>0.1</CollisionRadius></BoneSet>
+                <BoneSet><Name>SE_RigRv4_B2</Name><Bones>SE_RigRv4_B1 SE_RigRv4_B2</Bones><CollisionRadius>0.1</CollisionRadius></BoneSet>
+                <BoneSet><Name>SE_RigRv4_B3</Name><Bones>SE_RigRv4_B2 SE_RigRv4_B3</Bones><CollisionRadius>0.1</CollisionRadius></BoneSet>
+
             </RagdollBonesMappings>
 
             <DeadBodyShape>

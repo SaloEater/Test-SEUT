@@ -32,27 +32,26 @@
             <BotModel>BlackWidow</BotModel>
 
             <!--
-            WOLF, NOT SPIDER - and this is load bearing.
+            SPIDER, with our OWN tree - not vanilla SpiderBehavior.
 
-            SpiderBehavior STARTS BURROWED. Its first acts are
-                SetBoolean burrowed true
-            followed by a Burrow call, and vanilla AC_Spider's layer opens on an
-            "UnderGround" node. A spider emerges by playing a Deburrow clip.
+            Vanilla SpiderBehavior STARTS BURROWED: it sets burrowed=true, calls
+            Burrow, and emerges by playing a Deburrow clip that we do not have.
+            A creature that burrows and cannot emerge spawns, reports success and
+            is never seen - which is exactly what happened when this bot first
+            used SpiderBehavior.
 
-            BugDrone gets away with SpiderBehavior because it borrows vanilla's
-            Deburrow mapping and AC states. BlackWidow has neither: one animation
-            (walk_cycle) and a two state controller. If the deburrow step waits on
-            @animationfinished for a clip that does not exist, the creature stays
-            underground permanently - it spawns, reports success, and is never
-            visible. Which is exactly the symptom observed.
-
-            WolfBehavior has no burrow logic at all, so it sidesteps the whole
-            subsystem. Revisit only if we author burrow/deburrow clips and want
-            the ambush entrance back - it is a good effect, just not free.
+            BugColonyWander avoids that simply by never calling Burrow. Using the
+            Spider CLASS is fine; it was vanilla's TREE that was the problem, and
+            the two are separate choices.
             -->
-            <BotBehaviorTree Subtype="WolfBehavior" />
-            <BehaviorType>Wolf</BehaviorType>
-            <TargetType>Wolf</TargetType>
+            <!-- Our own tree (AIBehavior_BugColony.sbc): wander only, no combat.
+                 BehaviorType is Spider, so SEUT's rotate_character can stay
+                 disabled as advised for spider-type creatures.
+                 The tree declares <Behavior>Spider</Behavior> to match - the two
+                 must agree, and action names resolve against that class. -->
+            <BotBehaviorTree Subtype="BugColonyWander" />
+            <BehaviorType>Spider</BehaviorType>
+            <TargetType>Spider</TargetType>
 
             <Public>true</Public>
             <AvailableInSurvival>false</AvailableInSurvival>
@@ -75,13 +74,19 @@
             <TargetCharacters>true</TargetCharacters>
             <AttackSound>ArcBotSpiderAttackClaw</AttackSound>
 
-            <WildlifeCategory>Wolf</WildlifeCategory>
+            <WildlifeCategory>Spider</WildlifeCategory>
             <CanOpenDoors>false</CanOpenDoors>
-
-            <AgentHeight>0.8</AgentHeight>
-            <AgentRadius>0.64</AgentRadius>
-            <AgentMaxClimb>0.4</AgentMaxClimb>
-            <AgentMaxSlope>60</AgentMaxSlope>
+            <!-- NO Agent* values, deliberately.
+                 Every vanilla spider (SpaceSpider, ...Black, ...Brown, ...Green)
+                 omits these entirely and uses engine defaults; only Wolf and
+                 Astronaut define them. Ours were copied from the Wolf and are the
+                 likely reason pathfinding failed: with no usable path the tree
+                 falls through to GotoTargetNoPathfinding, which translates the
+                 entity directly instead of driving locomotion - so the creature
+                 moves but the animation "speed" variable stays 0 and it never
+                 leaves the Idle state.
+                 Also note vanilla's own comment in Bots.sbc: these snap to
+                 multiples of the Recast cell height / navmesh cell size anyway. -->
 
             <SteeringBehaviors>
                 <SteeringBehavior xsi:type="MyObjectBuilder_BotForwardCollisionAvoidanceSteering" />

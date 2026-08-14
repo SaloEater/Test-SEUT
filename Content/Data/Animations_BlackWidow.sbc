@@ -33,7 +33,7 @@
             <DisplayName>BlackWidow Walk</DisplayName>
             <Description>Walk cycle</Description>
             <Icon>Textures\GUI\Icons\Fake.dds</Icon>
-            <AnimationModel>Models\Characters\BlackWidow\BlackWidow_walk_forward.mwm</AnimationModel>
+            <AnimationModel>Models\Characters\BlackWidow\BlackWidow_animations.mwm</AnimationModel>
             <ClipIndex>0</ClipIndex>
             <InfluenceArea>Body</InfluenceArea>
             <Public>false</Public>

@@ -49,6 +49,7 @@ namespace BugColony
         private const string WatchCommand = "/watch";
         private const string ChatCommand = "/buglog";
         private const string WhereCommand = "/where";
+        private const string SpeedCommand = "/bugspeed";
         private const double WhereScanRadius = 2000.0;
         private const string HivePrefab = "BugHive_Minimal";
         private const double HivePrefabDistance = 30.0;
@@ -92,6 +93,7 @@ namespace BugColony
 
             // Order matters: /hivespawn must be tested before /hives, since /hives is
             // a prefix of it and would otherwise swallow the command.
+            var isSpeed = text.StartsWith(SpeedCommand, StringComparison.OrdinalIgnoreCase);
             var isWhere = text.StartsWith(WhereCommand, StringComparison.OrdinalIgnoreCase);
             var isChat = text.StartsWith(ChatCommand, StringComparison.OrdinalIgnoreCase);
             var isWatch = text.StartsWith(WatchCommand, StringComparison.OrdinalIgnoreCase);
@@ -100,14 +102,16 @@ namespace BugColony
             var isHives = !isHiveSpawn && text.StartsWith(HivesCommand, StringComparison.OrdinalIgnoreCase);
             var isSpawn = text.StartsWith(SpawnCommand, StringComparison.OrdinalIgnoreCase);
 
-            if (!isSpawn && !isHives && !isHiveSpawn && !isGroups && !isWatch && !isChat && !isWhere)
+            if (!isSpawn && !isHives && !isHiveSpawn && !isGroups && !isWatch && !isChat && !isWhere && !isSpeed)
                 return;
 
             sendToOthers = false;
 
             try
             {
-                if (isWhere)
+                if (isSpeed)
+                    HandleSpeedProbe(text);
+                else if (isWhere)
                     HandleWhere();
                 else if (isChat)
                     HandleChatToggle(text);
@@ -128,6 +132,19 @@ namespace BugColony
                 Echo("error: " + e.Message);
                 BugLog.Write("command failed: " + e);
             }
+        }
+
+        /// <summary>Toggles the velocity probe. See BugSpeedProbe for what the
+        /// numbers mean - it exists to tell "translated" apart from "walking".</summary>
+        private void HandleSpeedProbe(string text)
+        {
+            var parts = text.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length >= 2 && parts[1].Equals("off", StringComparison.OrdinalIgnoreCase))
+                BugSpeedProbe.Enabled = false;
+            else
+                BugSpeedProbe.Enabled = true;
+
+            Echo("speed probe " + (BugSpeedProbe.Enabled ? "ON - samples once a second while bugs move" : "off"));
         }
 
         private void HandleHives(string text)
