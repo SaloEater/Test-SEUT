@@ -1,0 +1,92 @@
+<?xml version="1.0"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <Bots>
+
+        <!--
+        ==========================================================================
+        BlackWidow bot.
+
+        Same engine constraints as BugDrone: BehaviorType and TargetType are
+        hardcoded C# class keys inside Sandbox.Game.dll and the only shipped values
+        are Spider, Wolf and Astronaut. We reuse "Spider".
+
+        Test with:  /bug 1 BlackWidow
+
+        Agent* values are sized for a much larger animal than the vanilla spider.
+        The rig measures roughly a 5m leg span with a ~1.35m body. Note the vanilla
+        comment in Bots.sbc: AgentHeight and AgentMaxClimb snap to multiples of the
+        Recast cell height and AgentRadius to multiples of the navmesh cell size, so
+        these get rounded - do not expect the exact numbers back.
+        ==========================================================================
+        -->
+
+        <Bot xsi:type="MyObjectBuilder_AnimalBotDefinition">
+            <Id>
+                <TypeId>MyObjectBuilder_AnimalBot</TypeId>
+                <SubtypeId>BlackWidow</SubtypeId>
+            </Id>
+
+            <DisplayName>Black Widow</DisplayName>
+            <Icon>Textures\GUI\Icons\Bug.dds</Icon>
+
+            <BotModel>BlackWidow</BotModel>
+
+            <!--
+            WOLF, NOT SPIDER - and this is load bearing.
+
+            SpiderBehavior STARTS BURROWED. Its first acts are
+                SetBoolean burrowed true
+            followed by a Burrow call, and vanilla AC_Spider's layer opens on an
+            "UnderGround" node. A spider emerges by playing a Deburrow clip.
+
+            BugDrone gets away with SpiderBehavior because it borrows vanilla's
+            Deburrow mapping and AC states. BlackWidow has neither: one animation
+            (walk_cycle) and a two state controller. If the deburrow step waits on
+            @animationfinished for a clip that does not exist, the creature stays
+            underground permanently - it spawns, reports success, and is never
+            visible. Which is exactly the symptom observed.
+
+            WolfBehavior has no burrow logic at all, so it sidesteps the whole
+            subsystem. Revisit only if we author burrow/deburrow clips and want
+            the ambush entrance back - it is a good effect, just not free.
+            -->
+            <BotBehaviorTree Subtype="WolfBehavior" />
+            <BehaviorType>Wolf</BehaviorType>
+            <TargetType>Wolf</TargetType>
+
+            <Public>true</Public>
+            <AvailableInSurvival>false</AvailableInSurvival>
+            <RemoveAfterDeath>true</RemoveAfterDeath>
+
+            <InventoryContentGenerated>true</InventoryContentGenerated>
+            <InventoryContainerTypeId>
+                <TypeId>ContainerTypeDefinition</TypeId>
+                <SubtypeId>SpiderLoot</SubtypeId>
+            </InventoryContainerTypeId>
+
+            <FactionTag>SPID</FactionTag>
+
+            <!-- Hits far harder than BugDrone (50). This is intended as the heavy. -->
+            <AttackLength>1000</AttackLength>
+            <AttackRadius>1.2</AttackRadius>
+            <CharacterDamage>90</CharacterDamage>
+            <GridDamage>0</GridDamage>
+            <TargetGrids>false</TargetGrids>
+            <TargetCharacters>true</TargetCharacters>
+            <AttackSound>ArcBotSpiderAttackClaw</AttackSound>
+
+            <WildlifeCategory>Wolf</WildlifeCategory>
+            <CanOpenDoors>false</CanOpenDoors>
+
+            <AgentHeight>0.8</AgentHeight>
+            <AgentRadius>0.64</AgentRadius>
+            <AgentMaxClimb>0.4</AgentMaxClimb>
+            <AgentMaxSlope>60</AgentMaxSlope>
+
+            <SteeringBehaviors>
+                <SteeringBehavior xsi:type="MyObjectBuilder_BotForwardCollisionAvoidanceSteering" />
+            </SteeringBehaviors>
+        </Bot>
+
+    </Bots>
+</Definitions>

@@ -1,0 +1,82 @@
+<?xml version="1.0"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <Bots>
+
+        <!--
+        ==========================================================================
+        BugDrone bot - Step 1 smoke test
+
+        BehaviorType / TargetType are HARDCODED C# class keys inside
+        Sandbox.Game.dll. The only shipped values are Spider, Wolf and Astronaut.
+        A mod cannot register a fourth. We reuse "Spider".
+
+        BotBehaviorTree points at the vanilla "SpiderBehavior" tree in
+        Content\Data\AIBehavior.sbc. In a later step we ship our own tree
+        (still built only from the actions the Spider logic class exposes).
+
+        FactionTag is deliberately the vanilla spider faction "SPID" for now.
+        A dedicated BUGS faction is a later step - one new thing at a time.
+        ==========================================================================
+        -->
+
+        <Bot xsi:type="MyObjectBuilder_AnimalBotDefinition">
+            <Id>
+                <TypeId>MyObjectBuilder_AnimalBot</TypeId>
+                <SubtypeId>BugDrone</SubtypeId>
+            </Id>
+
+            <!-- Plain text, not a localization key. It may render literally in the
+                 admin spawn list; that is fine and is actually useful for the test. -->
+            <DisplayName>Bug Drone</DisplayName>
+            <!-- NB: every vanilla bot points at Textures\GUI\Icons\SpawnDeer.dds,
+                 which does not exist in the install. A missing bot icon is
+                 therefore harmless. Bug.dds is real and on-theme, so use it. -->
+            <Icon>Textures\GUI\Icons\Bug.dds</Icon>
+
+            <!-- -> Characters_BugColony.sbc <SubtypeId>BugDrone</SubtypeId> -->
+            <BotModel>BugDrone</BotModel>
+
+            <!-- Vanilla behavior tree from AIBehavior.sbc -->
+            <BotBehaviorTree Subtype="SpiderBehavior" />
+
+            <!-- Hardcoded engine keys - must stay one of Spider / Wolf / Astronaut -->
+            <BehaviorType>Spider</BehaviorType>
+            <TargetType>Spider</TargetType>
+
+            <!-- Public=true puts it in the admin spawn menu, which IS our test
+                 harness for this step. AvailableInSurvival=false keeps it out of
+                 normal survival spawning until we control that ourselves. -->
+            <Public>true</Public>
+            <AvailableInSurvival>false</AvailableInSurvival>
+            <RemoveAfterDeath>true</RemoveAfterDeath>
+
+            <InventoryContentGenerated>true</InventoryContentGenerated>
+            <InventoryContainerTypeId>
+                <TypeId>ContainerTypeDefinition</TypeId>
+                <SubtypeId>SpiderLoot</SubtypeId>
+            </InventoryContainerTypeId>
+
+            <FactionTag>SPID</FactionTag>
+
+            <!-- Deliberately harder-hitting than the vanilla spider (35) so a
+                 successful load is observable in game. -->
+            <AttackLength>1000</AttackLength>
+            <AttackRadius>1.1</AttackRadius>
+            <CharacterDamage>50</CharacterDamage>
+            <GridDamage>0</GridDamage>
+            <TargetGrids>false</TargetGrids>
+            <TargetCharacters>true</TargetCharacters>
+            <AttackSound>ArcBotSpiderAttackClaw</AttackSound>
+
+            <WildlifeCategory>Spider</WildlifeCategory>
+            <CanOpenDoors>false</CanOpenDoors>
+
+            <SteeringBehaviors>
+                <SteeringBehavior xsi:type="MyObjectBuilder_BotFleeFromCharacterSteering">
+                    <Weight>0.06</Weight>
+                </SteeringBehavior>
+            </SteeringBehaviors>
+        </Bot>
+
+    </Bots>
+</Definitions>

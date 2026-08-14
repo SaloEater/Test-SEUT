@@ -1,0 +1,93 @@
+<?xml version="1.0"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <CubeBlocks>
+
+        <!--
+        ==========================================================================
+        HiveHeart - Step 2
+
+        Base type is UpgradeModule. That is deliberate: it is the modder's standard
+        "generic functional block". It has power, ownership and a terminal entry,
+        and unlike Assembler/Refinery/Reactor it has almost no built-in behaviour
+        of its own to fight with. All real behaviour comes from the attached
+        MyGameLogicComponent (HiveHeart.cs).
+
+        GEOMETRY IS BORROWED, exactly as in step 1. Model, Size, MountPoints and
+        BuildProgressModels are copied wholesale from vanilla LargeProductivityModule
+        so that all four are guaranteed mutually consistent. Swapping in our own
+        .mwm is a later step; do not change Size or MountPoints until the model
+        actually changes, or the block will have an invisible/incorrect hitbox.
+
+        NOTE ON <Public>: set to true FOR NOW so the block can be placed from the
+        G-menu for testing. A block you cannot place is a block you cannot test.
+        Flip both Public and GuiVisible to false once hives only ever arrive via
+        prefabs (step 3), so players cannot build their own hive.
+        ==========================================================================
+        -->
+
+        <Definition xsi:type="MyObjectBuilder_UpgradeModuleDefinition">
+            <Id>
+                <TypeId>UpgradeModule</TypeId>
+                <SubtypeId>HiveHeart</SubtypeId>
+            </Id>
+
+            <DisplayName>Hive Heart</DisplayName>
+            <Description>The living core of a bug colony.</Description>
+            <Icon>Textures\GUI\Icons\Bug.dds</Icon>
+
+            <!-- TODO step 3: set both to false so players cannot build hives. -->
+            <Public>true</Public>
+            <GuiVisible>true</GuiVisible>
+
+            <CubeSize>Large</CubeSize>
+            <BlockTopology>TriangleMesh</BlockTopology>
+
+            <!-- Borrowed geometry set - keep these four in sync with each other. -->
+            <Size x="1" y="1" z="2" />
+            <ModelOffset x="0" y="0" z="0" />
+            <Model>Models\Cubes\Large\UpgradeProductivity.mwm</Model>
+            <MountPoints>
+                <MountPoint Side="Right" StartX="0.15" StartY="0.15" EndX="1.85" EndY="0.85" Default="true" />
+                <MountPoint Side="Left" StartX="0.15" StartY="0.15" EndX="1.85" EndY="0.85" />
+                <MountPoint Side="Top" StartX="0.15" StartY="0.15" EndX="0.85" EndY="1.85" />
+                <MountPoint Side="Bottom" StartX="0.15" StartY="0.15" EndX="0.85" EndY="1.85" />
+                <MountPoint Side="Front" StartX="0.15" StartY="0.15" EndX="0.85" EndY="0.85" />
+                <MountPoint Side="Back" StartX="0.15" StartY="0.15" EndX="0.85" EndY="0.85" />
+            </MountPoints>
+            <BuildProgressModels>
+                <Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\UpgradeProductivityConstruction_1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\UpgradeProductivityConstruction_2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\UpgradeProductivityConstruction_3.mwm" />
+            </BuildProgressModels>
+
+            <Components>
+                <Component Subtype="SteelPlate" Count="80" />
+                <Component Subtype="Construction" Count="40" />
+                <Component Subtype="Computer" Count="60" />
+                <Component Subtype="Motor" Count="4" />
+                <Component Subtype="SteelPlate" Count="20" />
+            </Components>
+            <CriticalComponent Subtype="Motor" Index="0" />
+
+            <BuildTimeSeconds>30</BuildTimeSeconds>
+            <BlockPairName>HiveHeart</BlockPairName>
+            <MirroringX>Z</MirroringX>
+            <MirroringZ>X</MirroringZ>
+            <EdgeType>Light</EdgeType>
+
+            <!-- Explicitly EMPTY rather than absent. MyUpgradeModule iterates this
+                 collection; an empty list is safe, a null one is a crash risk. The
+                 block grants no upgrades - it only exists as a logic anchor. -->
+            <Upgrades />
+
+            <DamageEffectName>Damage_Electrical_Damaged</DamageEffectName>
+            <DamagedSound>ParticleElectrical</DamagedSound>
+            <EmissiveColorPreset>Default</EmissiveColorPreset>
+            <DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
+            <DestroySound>WepSmallWarheadExpl</DestroySound>
+            <PCU>25</PCU>
+            <IsAirTight>false</IsAirTight>
+        </Definition>
+
+    </CubeBlocks>
+</Definitions>

@@ -1,0 +1,135 @@
+<?xml version="1.0"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <SpawnGroups>
+
+        <!--
+        ==========================================================================
+        Step 3 - getting hives into the world without hand-placing them.
+
+        Two entry points, because they are tested completely differently:
+
+          BugHive_Surface   planetary encounter. Placed during worldgen / as the
+                            player explores. Slow to test - you have to go and find
+                            one. Use /hivespawn to test the PREFAB itself instantly.
+
+          BugMegaHive       global encounter in space, carrying BugHive sub-encounters.
+                            This is the MegaHive -> Hives chain from the design, and
+                            it is native engine behaviour, not something we code.
+
+        NOTE: the sub-encounter machinery is why the MegaHive is a GLOBAL encounter
+        rather than a planetary one. PlanetaryInstallationSettings has no equivalent
+        of FactionSubEncounters, so the chain only works in space until we drive it
+        ourselves from HiveManager.
+
+        FACTION: reusing SPID (the vanilla spider faction) exactly as the bot
+        definition does. A dedicated BUGS faction is a later step - one new thing at
+        a time.
+        ==========================================================================
+        -->
+
+        <!-- ============================ surface hive ============================ -->
+        <SpawnGroup>
+            <Id Type="MyObjectBuilder_SpawnGroupDefinition" Subtype="BugHive_Surface" />
+            <IsPlanetaryEncounter>true</IsPlanetaryEncounter>
+
+            <!-- ##### TESTING ONLY - REVERT TO 1 BEFORE RELEASE ##### -->
+            <!-- Frequency is a WEIGHT in a pool shared with every vanilla planetary
+                 encounter. At 1 you could fly a very long way and find nothing, and
+                 learn nothing from that: absence of evidence is not evidence when the
+                 odds are this thin. At 1000 we dominate the roll, so the first
+                 encounter you come across is almost certainly ours - which turns a
+                 vague search into an actual pass/fail test. -->
+            <Frequency>1000</Frequency>
+            <ReactorsOn>true</ReactorsOn>
+            <Prefabs>
+                <Prefab SubtypeId="BugHive_Minimal" />
+            </Prefabs>
+            <Factions>
+                <SubtypeId>SPID</SubtypeId>
+            </Factions>
+            <RandomizedPaint>false</RandomizedPaint>
+            <PlanetaryInstallationSettings>
+                <!-- No <Planets> whitelist: can appear on any planet. Narrow this
+                     once there is real content and it should feel placed, not random. -->
+                <AlignToSurface>true</AlignToSurface>
+                <RandomizedOrientation
+                    PitchLimitMin="-0.10" PitchLimitMax="0.10"
+                    RollLimitMin="-0.10" RollLimitMax="0.10" />
+            </PlanetaryInstallationSettings>
+        </SpawnGroup>
+
+        <!-- ======================= mega hive + its children ====================== -->
+        <SpawnGroup>
+            <Id Type="MyObjectBuilder_SpawnGroupDefinition" Subtype="BugMegaHive" />
+            <IsGlobalEncounter>true</IsGlobalEncounter>
+
+            <!-- ##### TESTING ONLY - REVERT TO 1 BEFORE RELEASE ##### -->
+            <!-- Boosted for the same reason as BugHive_Surface above. This one also
+                 makes step 5 (the MegaHive -> satellite chain) testable in the same
+                 session rather than needing a separate hunt. -->
+            <Frequency>1000</Frequency>
+            <ReactorsOn>true</ReactorsOn>
+            <Factions>
+                <SubtypeId>SPID</SubtypeId>
+            </Factions>
+
+            <GlobalEncounterSettings>
+                <MinDistanceFromCenter>50000</MinDistanceFromCenter>
+                <MaxDistanceFromCenter>10000000</MaxDistanceFromCenter>
+                <PlanetProximitySpawnProbability>0.2</PlanetProximitySpawnProbability>
+                <!-- 1000 is the engine floor for this value; going lower is ignored. -->
+                <MinPlanetProximityDistance>1000</MinPlanetProximityDistance>
+                <MaxPlanetProximityDistance>2500</MaxPlanetProximityDistance>
+            </GlobalEncounterSettings>
+
+            <Prefabs>
+                <Prefab SubtypeId="BugHive_Minimal">
+                    <Position>
+                        <X>0</X>
+                        <Y>0</Y>
+                        <Z>0</Z>
+                    </Position>
+                    <Speed>0</Speed>
+                    <!-- GPS marker while testing, so the thing can actually be found.
+                         Turn this off before release - a world-visible marker on every
+                         mega hive gives the whole game away. -->
+                    <GpsGrid>true</GpsGrid>
+                </Prefab>
+            </Prefabs>
+
+            <!-- THE CHAIN. Engine-native: no code of ours involved. -->
+            <MinFactionSubEncounters>2</MinFactionSubEncounters>
+            <MaxFactionSubEncounters>4</MaxFactionSubEncounters>
+            <FactionSubEncounters>
+                <SubEncounter SubtypeId="BugHive_Satellite">
+                    <MinDistanceFromCore>200</MinDistanceFromCore>
+                    <MaxDistanceFromCore>600</MaxDistanceFromCore>
+                    <MinSpawnCount>1</MinSpawnCount>
+                    <MaxSpawnCount>2</MaxSpawnCount>
+                </SubEncounter>
+            </FactionSubEncounters>
+        </SpawnGroup>
+
+        <!-- The satellite hive referenced above. Not an encounter in its own right -
+             it only ever appears as a sub-encounter of BugMegaHive. -->
+        <SpawnGroup>
+            <Id Type="MyObjectBuilder_SpawnGroupDefinition" Subtype="BugHive_Satellite" />
+            <Frequency>1</Frequency>
+            <ReactorsOn>true</ReactorsOn>
+            <Factions>
+                <SubtypeId>SPID</SubtypeId>
+            </Factions>
+            <Prefabs>
+                <Prefab SubtypeId="BugHive_Minimal">
+                    <Position>
+                        <X>0</X>
+                        <Y>0</Y>
+                        <Z>0</Z>
+                    </Position>
+                    <Speed>0</Speed>
+                </Prefab>
+            </Prefabs>
+        </SpawnGroup>
+
+    </SpawnGroups>
+</Definitions>

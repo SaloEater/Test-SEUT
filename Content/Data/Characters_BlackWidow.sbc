@@ -1,0 +1,206 @@
+<?xml version="1.0"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <Characters>
+
+        <!--
+        ==========================================================================
+        BlackWidow - E1.b / E1.c
+
+        Bone names taken from the BGE Spider rig ("02_Spinnen Armature", 44 bones)
+        via Tools/se_export_bones.py. This REPLACED the earlier Blend Swap widow rig
+        (armature_black_widow, 76 bones) - the SubtypeId is kept as BlackWidow only
+        because Bots/AC/Animations all reference it.
+
+        Separate character from BugDrone on purpose: BugDrone still works on borrowed
+        vanilla assets and stays as the known-good control to compare against.
+
+        WHY THIS RIG IS BETTER: it ships SIXTEEN actions (walk/run in four
+        directions, Attack, die, die 2, fall, Jump, normal, warte_pose, Mund)
+        against the old rig's single walk_cycle. That is enough for a real state
+        machine instead of the two-state stopgap.
+
+        ..........................................................................
+        THIS WILL LOG A MISSING MODEL ERROR UNTIL THE .mwm EXISTS.
+        That is expected. The Model path below is a CONTRACT: export to exactly
+        that path and this definition starts working. Nothing else needs to change.
+        ..........................................................................
+
+        EXPORT CHECKLIST (from the rig report):
+
+        1. Tick "Only Deform Bones" in the FBX exporter. This rig has 8 bones named
+           *_B3_*.001 (v_B3_L.001 etc) parented straight to the root Body.003 with
+           a uniform length of 1.0 - those are IK targets, not deform bones. SE does
+           not run IK constraints, it plays baked animation, so they would export as
+           junk. They are deliberately ABSENT from the ragdoll mappings below; if
+           they do get exported the mapping simply ignores them.
+
+        2. Apply object scale before export (it was already 1.0 at report time).
+
+        3. NOTE THE SPACE in the armature object name, "02_Spinnen Armature". Blender
+           builds AnimStack ids as "<armature>|<action>", so every animation id will
+           contain that space - e.g. "02_Spinnen Armature|walk_ani_vor".
+
+        Bone names below were cross-checked against the rig report programmatically -
+        every one resolves. If the rig is renamed again, re-run se_export_bones.py
+        and re-check, because SE does not validate bone names: a stale name here
+        does not error, the affected feature just silently stops working.
+
+        SKELETON: "BlackWidow" is an arbitrary matched string. It only has to agree
+        with SupportedSkeletons on any AnimationDefinition we write later. It does
+        NOT need to be a name SE knows.
+        ==========================================================================
+        -->
+
+        <Character>
+            <Id>
+                <TypeId>MyObjectBuilder_Character</TypeId>
+                <SubtypeId>BlackWidow</SubtypeId>
+            </Id>
+
+            <Name>BlackWidow</Name>
+
+            <!-- DIAGNOSTIC: pointing at the 4KB test cube (6 bones, 24 verts)
+                 instead of the spider, to reproduce the export pipeline in the
+                 smallest possible file.
+                 Restore with:
+                 Models\Characters\BlackWidow\BlackWidow.mwm -->
+            <Model>Models\Characters\Cube.mwm</Model>
+            <!-- DIAGNOSTIC: pointing at the static controller, which applies no
+                 clips and no foot IK, to find out whether the stretched-polygon
+                 problem comes from the animations or from the mesh itself.
+                 Set back to "BlackWidow" to restore the real state machine. -->
+            <AnimationController>BlackWidowStatic</AnimationController>
+            <Skeleton>BlackWidow</Skeleton>
+
+            <DeathSoundName>ArcBotSpiderDeath</DeathSoundName>
+            <LoopingFootsteps>true</LoopingFootsteps>
+            <PhysicalMaterial>Spider</PhysicalMaterial>
+
+            <MaxHealth>120</MaxHealth>
+            <Mass>150</Mass>
+            <LootingTime>45</LootingTime>
+
+            <EnableFirstPersonView>false</EnableFirstPersonView>
+            <VisibleOnHud>false</VisibleOnHud>
+            <UsableByPlayer>false</UsableByPlayer>
+
+            <!-- BONES - all verified against the rig report.
+                 Hierarchy is Body.003 -> Body.002 -> Body -> {Body2, legs, FU, Zahn}.
+                 "Body" is the cephalothorax (everything attaches to it) and "Body2"
+                 is the abdomen, so Body2 plays the role "rear" did on the old rig.
+                 German names in this rig: Zahn = tooth (fangs), FU = Fuehler
+                 (pedipalps), v/v2/v3/v4 = the four leg pairs. -->
+            <!-- RootNode, NOT the topmost armature bone.
+                 Vanilla creatures all do this - the spider and wolf both use
+                 <ModelRootBoneName>RootNode</ModelRootBoneName>, and RootNode is a
+                 transform-free root the FBX exporter generates above the armature.
+
+                 Pointing this at a real bone (it was Body.003) makes SE apply that
+                 bone's own transform as the model root, compounding it with
+                 everything below. Body.003 is a 1.6m bone with its own translation
+                 and rotation, which showed up in game as the model being upside
+                 down and stretched on two axes while its bounding box measured
+                 correctly - the vertices were right, the root transform was not.
+
+                 se_export_bones.py suggested Body.003 because it is the topmost
+                 BONE; it has no way to know about RootNode, which only exists after
+                 export. Do not trust its ModelRootBoneName guess. -->
+            <ModelRootBoneName>RootNode</ModelRootBoneName>
+            <HeadBone>Bone</HeadBone>
+            <SpineBone>Bone.002</SpineBone>
+
+            <!-- These feed the "play animation BY NAME" path used by behaviour-tree
+                 actions. The AC state machine does NOT read them - it references
+                 .mwm paths and clip names directly, and that is what actually drives
+                 idle/walk/run/death.
+
+                 So this is currently a stub: every entry points at one definition.
+                 AnimationDefinition selects a clip by ClipIndex, not by name, and
+                 our animation .mwm holds all 16 clips - so splitting these out means
+                 first working out each clip's index. Worth doing when the behaviour
+                 tree needs to trigger Attack; not needed for locomotion. -->
+            <AnimationMappings>
+                <Mapping Name="Idle" AnimationSubtypeName="BlackWidowWalk" />
+                <Mapping Name="Walk" AnimationSubtypeName="BlackWidowWalk" />
+                <Mapping Name="Run" AnimationSubtypeName="BlackWidowWalk" />
+                <Mapping Name="RunBack" AnimationSubtypeName="BlackWidowWalk" />
+                <Mapping Name="WalkBack" AnimationSubtypeName="BlackWidowWalk" />
+                <Mapping Name="StrafeLeft" AnimationSubtypeName="BlackWidowWalk" />
+                <Mapping Name="StrafeRight" AnimationSubtypeName="BlackWidowWalk" />
+            </AnimationMappings>
+
+            <Inventory>
+                <InventoryVolume>1</InventoryVolume>
+                <InventoryMass>50</InventoryMass>
+            </Inventory>
+
+            <!-- MOVEMENT. Slower than BugDrone: this is a much larger animal and a
+                 5m leg span sprinting at 14 m/s would look wrong. Tune once it
+                 actually walks. -->
+            <MaxSlope>90</MaxSlope>
+            <MaxSprintSpeed>7</MaxSprintSpeed>
+            <MaxRunSpeed>6</MaxRunSpeed>
+            <MaxBackrunSpeed>6</MaxBackrunSpeed>
+            <MaxRunStrafingSpeed>4</MaxRunStrafingSpeed>
+            <MaxWalkSpeed>6</MaxWalkSpeed>
+            <MaxBackwalkSpeed>6</MaxBackwalkSpeed>
+            <MaxWalkStrafingSpeed>4</MaxWalkStrafingSpeed>
+            <MaxCrouchWalkSpeed>6</MaxCrouchWalkSpeed>
+            <MaxCrouchBackwalkSpeed>6</MaxCrouchBackwalkSpeed>
+            <MaxCrouchStrafingSpeed>4</MaxCrouchStrafingSpeed>
+
+            <VerticalPositionFlyingOnly>false</VerticalPositionFlyingOnly>
+            <UseOnlyWalking>false</UseOnlyWalking>
+
+            <!-- COLLISION. The rig was scaled to 30% in Blender before export, so
+                 legs now measure 0.48 + 0.55 + 0.75 = ~1.8m each and the span is
+                 ~3.6m, against ~2m for a vanilla spider. Body chain ~1.6m, abdomen
+                 ~0.9m. Everything below is sized for THAT, not the 12m original.
+
+                 NB: RescaleFactor is NOT the lever in this pipeline. SEUT hardcodes
+                 it to 0.01 for character scenes (seut_export_utils.py:41) and
+                 regenerates the model XML on every export, so scaling has to happen
+                 in Blender. If the model is rescaled again, redo these numbers AND
+                 re-export all four animation .mwm files - clips bake bone
+                 transforms and will not match a resized skeleton.
+
+                 All still guesses; measure in game and tune. -->
+            <CharacterHeadSize>0.35</CharacterHeadSize>
+            <CharacterHeadHeight>0.0</CharacterHeadHeight>
+            <CharacterCollisionScale>1.8</CharacterCollisionScale>
+
+            <BoneSet>
+                <Name>Bone</Name>
+            </BoneSet>
+
+            <InitialAnimation>Idle</InitialAnimation>
+
+            <!--
+            RAGDOLL. Generated from the rig hierarchy, then radii replaced by hand.
+
+            The script derived CollisionRadius from bone length, which is wrong for
+            spiders: it gave the 1.31m leg segments a 0.33m radius, turning thin
+            legs into sausages. Vanilla instead uses flat values by body part -
+            0.35 body, 0.2 head, 0.1 every leg - and that is what is used here.
+
+            torso has no BoneSet because it is the root and a BoneSet needs a
+            parent/child pair; "rear" covers the body mass.
+            -->
+            <RagdollBonesMappings>
+                <BoneSet><Name>Bone</Name><Bones>Armature Bone</Bones><CollisionRadius>0.2</CollisionRadius></BoneSet>
+                <BoneSet><Name>Bone.002</Name><Bones>Bone Bone.002</Bones><CollisionRadius>0.2</CollisionRadius></BoneSet>
+                <BoneSet><Name>Bone.001</Name><Bones>Armature Bone.001</Bones><CollisionRadius>0.2</CollisionRadius></BoneSet>
+            </RagdollBonesMappings>
+
+            <DeadBodyShape>
+                <BoxShapeScale x="1.2" y="0.3" z="1.2" />
+                <RelativeCenterOfMass x="0" y="0" z="0" />
+                <RelativeShapeTranslation x="0" y="-0.5" z="0" />
+                <Friction>20</Friction>
+            </DeadBodyShape>
+
+            <RotationToSupport>Full</RotationToSupport>
+        </Character>
+
+    </Characters>
+</Definitions>

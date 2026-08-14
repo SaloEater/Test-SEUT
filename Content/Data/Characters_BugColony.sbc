@@ -1,0 +1,319 @@
+<?xml version="1.0"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <Characters>
+
+        <!--
+        ==========================================================================
+        BugDrone - Step 1 smoke test
+
+        This character deliberately reuses VANILLA assets:
+            Model                = Models\Characters\Wildlife\SE_spider_black.mwm
+            AnimationController  = Space_spider   (vanilla AC_Spider.sbc)
+            Skeleton             = Arachnid
+            All AnimationMappings point at vanilla Animations_Spider.sbc subtypes
+
+        Why: this separates the DEFINITION pipeline from the MODEL pipeline.
+        They fail differently and it is much easier to debug them one at a time.
+
+        If this loads and spawns, we have proven:
+          - the mod's .sbc files are being parsed and registered
+          - a MOD character can reference a VANILLA AnimationController subtype
+            (this is open question #4 from the research doc)
+          - the Arachnid rig-reuse strategy works from a mod
+
+        Step 1b swaps the <Model> line below for our own .mwm. That is the ONLY
+        line that has to change, provided our model uses the same bone names.
+        ==========================================================================
+        -->
+
+        <Character>
+            <Id>
+                <TypeId>MyObjectBuilder_Character</TypeId>
+                <SubtypeId>BugDrone</SubtypeId>
+            </Id>
+
+            <Name>BugDrone</Name>
+
+            <!-- STEP 1B: replace this path with our own model. Nothing else changes. -->
+            <Model>Models\Characters\Wildlife\SE_spider_black.mwm</Model>
+
+            <!-- Vanilla animation controller + rig. Do not rename these unless we
+                 ship our own AC_*.sbc with a matching SubtypeId. -->
+            <AnimationController>Space_spider</AnimationController>
+            <Skeleton>Arachnid</Skeleton>
+
+            <DeathSoundName>ArcBotSpiderDeath</DeathSoundName>
+            <HeadServerOffset>0.25</HeadServerOffset>
+            <LoopingFootsteps>true</LoopingFootsteps>
+            <PhysicalMaterial>Spider</PhysicalMaterial>
+
+            <!-- Deliberately different from the vanilla spider (20) so that a
+                 successful load is OBSERVABLE in game, not just "it didn't crash". -->
+            <MaxHealth>40</MaxHealth>
+            <Mass>120</Mass>
+            <LootingTime>45</LootingTime>
+
+            <EnableFirstPersonView>false</EnableFirstPersonView>
+            <VisibleOnHud>false</VisibleOnHud>
+            <UsableByPlayer>false</UsableByPlayer>
+
+            <!-- BONES -->
+            <SpineBone>Sabiroid_Dummy</SpineBone>
+            <HeadBone>Sabiroid_Head</HeadBone>
+            <ModelRootBoneName>RootNode</ModelRootBoneName>
+
+            <!-- All targets below are vanilla AnimationDefinition SubtypeIds
+                 declared in Content\Data\Animations_Spider.sbc -->
+            <AnimationMappings>
+                <Mapping Name="Idle" AnimationSubtypeName="IdleSpider1" />
+                <Mapping Name="Run" AnimationSubtypeName="WalkSpider" />
+                <Mapping Name="RunBack" AnimationSubtypeName="WalkSpider" />
+                <Mapping Name="RunLeftBack" AnimationSubtypeName="WalkSpider" />
+                <Mapping Name="RunRightBack" AnimationSubtypeName="WalkSpider" />
+                <Mapping Name="RunLeft" AnimationSubtypeName="WalkSpider" />
+                <Mapping Name="RunRight" AnimationSubtypeName="WalkSpider" />
+                <Mapping Name="RunLeftFront" AnimationSubtypeName="WalkSpider" />
+                <Mapping Name="RunRightFront" AnimationSubtypeName="WalkSpider" />
+                <Mapping Name="Walk" AnimationSubtypeName="WalkSpider" />
+                <Mapping Name="WalkBack" AnimationSubtypeName="WalkSpider" />
+                <Mapping Name="WalkLeftBack" AnimationSubtypeName="WalkSpider" />
+                <Mapping Name="WalkRightBack" AnimationSubtypeName="WalkSpider" />
+                <Mapping Name="StrafeLeft" AnimationSubtypeName="WalkSpider" />
+                <Mapping Name="StrafeRight" AnimationSubtypeName="WalkSpider" />
+                <Mapping Name="WalkLeftFront" AnimationSubtypeName="WalkSpider" />
+                <Mapping Name="WalkRightFront" AnimationSubtypeName="WalkSpider" />
+                <Mapping Name="Died" AnimationSubtypeName="DeathSpider" />
+                <Mapping Name="Deburrow" AnimationSubtypeName="DeburrowSpider" />
+                <Mapping Name="Burrow" AnimationSubtypeName="BurrowSpider" />
+                <Mapping Name="AttackStinger" AnimationSubtypeName="AttackStinger" />
+                <Mapping Name="AttackFrontLegs" AnimationSubtypeName="AttackFrontLegs" />
+                <Mapping Name="AttackBite" AnimationSubtypeName="AttackBite" />
+            </AnimationMappings>
+
+            <Inventory>
+                <InventoryVolume>1</InventoryVolume>
+                <!-- in m3 ! -->
+                <InventoryMass>50</InventoryMass>
+            </Inventory>
+
+            <!-- MOVEMENT
+                 Faster than the vanilla spider (10) - second observable difference. -->
+            <MaxSlope>90</MaxSlope>
+            <MaxSprintSpeed>15</MaxSprintSpeed>
+
+            <MaxRunSpeed>14</MaxRunSpeed>
+            <MaxBackrunSpeed>14</MaxBackrunSpeed>
+            <MaxRunStrafingSpeed>8</MaxRunStrafingSpeed>
+
+            <MaxWalkSpeed>14</MaxWalkSpeed>
+            <MaxBackwalkSpeed>14</MaxBackwalkSpeed>
+            <MaxWalkStrafingSpeed>8</MaxWalkStrafingSpeed>
+
+            <MaxCrouchWalkSpeed>14</MaxCrouchWalkSpeed>
+            <MaxCrouchBackwalkSpeed>14</MaxCrouchBackwalkSpeed>
+            <MaxCrouchStrafingSpeed>8</MaxCrouchStrafingSpeed>
+
+            <VerticalPositionFlyingOnly>false</VerticalPositionFlyingOnly>
+            <UseOnlyWalking>false</UseOnlyWalking>
+
+            <!-- COLLISION -->
+            <CharacterHeadSize>0.35</CharacterHeadSize>
+            <CharacterHeadHeight>0.0</CharacterHeadHeight>
+            <CharacterCollisionScale>1.6</CharacterCollisionScale>
+
+            <BoneSet>
+                <Name>Body</Name>
+            </BoneSet>
+
+            <InitialAnimation>Deburrow</InitialAnimation>
+
+            <!-- Ragdoll mapping copied verbatim from the vanilla spider. Required
+                 for death physics to behave; omitting it can throw on death. -->
+            <RagdollBonesMappings>
+                <BoneSet>
+                    <Name>Sabiroid_sting</Name>
+                    <Bones>Sabiroid_sting Sabiroid_Body</Bones>
+                    <CollisionRadius>0.35</CollisionRadius>
+                </BoneSet>
+                <BoneSet>
+                    <Name>Sabiroid_Body</Name>
+                    <Bones>Sabiroid_Pelvis Sabiroid_Head</Bones>
+                    <CollisionRadius>0.2</CollisionRadius>
+                </BoneSet>
+                <BoneSet>
+                    <Name>Sabiroid_Head</Name>
+                    <Bones>Sabiroid_Head Sabiroid_Jaw</Bones>
+                    <CollisionRadius>0.2</CollisionRadius>
+                </BoneSet>
+
+                <BoneSet>
+                    <Name>Sabiroid_LLeg_3_1</Name>
+                    <Bones>Sabiroid_Pelvis Sabiroid_LLeg_3_1</Bones>
+                    <CollisionRadius>0.1</CollisionRadius>
+                </BoneSet>
+                <BoneSet>
+                    <Name>Sabiroid_LLeg_3_2</Name>
+                    <Bones>Sabiroid_LLeg_3_1 Sabiroid_LLeg_3_2</Bones>
+                    <CollisionRadius>0.1</CollisionRadius>
+                </BoneSet>
+                <BoneSet>
+                    <Name>Sabiroid_LLeg_3_3</Name>
+                    <Bones>Sabiroid_LLeg_3_2 Sabiroid_LLeg_3_3</Bones>
+                    <CollisionRadius>0.1</CollisionRadius>
+                </BoneSet>
+                <BoneSet>
+                    <Name>Sabiroid_LLeg_3_4</Name>
+                    <Bones>Sabiroid_LLeg_3_3 Sabiroid_LLeg_3_4</Bones>
+                    <CollisionRadius>0.1</CollisionRadius>
+                </BoneSet>
+                <BoneSet>
+                    <Name>Sabiroid_LLeg_3_Ankle</Name>
+                    <Bones>Sabiroid_LLeg_3_4 Sabiroid_LLeg_3_Ankle</Bones>
+                    <CollisionRadius>0.1</CollisionRadius>
+                </BoneSet>
+
+                <BoneSet>
+                    <Name>Sabiroid_LLeg_2_1</Name>
+                    <Bones>Sabiroid_Pelvis Sabiroid_LLeg_2_1</Bones>
+                    <CollisionRadius>0.1</CollisionRadius>
+                </BoneSet>
+                <BoneSet>
+                    <Name>Sabiroid_LLeg_2_2</Name>
+                    <Bones>Sabiroid_LLeg_2_1 Sabiroid_LLeg_2_2</Bones>
+                    <CollisionRadius>0.1</CollisionRadius>
+                </BoneSet>
+                <BoneSet>
+                    <Name>Sabiroid_LLeg_2_3</Name>
+                    <Bones>Sabiroid_LLeg_2_2 Sabiroid_LLeg_2_3</Bones>
+                    <CollisionRadius>0.1</CollisionRadius>
+                </BoneSet>
+                <BoneSet>
+                    <Name>Sabiroid_LLeg_2_4</Name>
+                    <Bones>Sabiroid_LLeg_2_3 Sabiroid_LLeg_2_4</Bones>
+                    <CollisionRadius>0.1</CollisionRadius>
+                </BoneSet>
+                <BoneSet>
+                    <Name>Sabiroid_LLeg_2_Ankle</Name>
+                    <Bones>Sabiroid_LLeg_2_4 Sabiroid_LLeg_2_Ankle</Bones>
+                    <CollisionRadius>0.1</CollisionRadius>
+                </BoneSet>
+
+                <BoneSet>
+                    <Name>Sabiroid_LLeg_1_1</Name>
+                    <Bones>Sabiroid_Pelvis Sabiroid_LLeg_1_1</Bones>
+                    <CollisionRadius>0.1</CollisionRadius>
+                </BoneSet>
+                <BoneSet>
+                    <Name>Sabiroid_LLeg_1_2</Name>
+                    <Bones>Sabiroid_LLeg_1_1 Sabiroid_LLeg_1_2</Bones>
+                    <CollisionRadius>0.1</CollisionRadius>
+                </BoneSet>
+                <BoneSet>
+                    <Name>Sabiroid_LLeg_1_3</Name>
+                    <Bones>Sabiroid_LLeg_1_2 Sabiroid_LLeg_1_3</Bones>
+                    <CollisionRadius>0.1</CollisionRadius>
+                </BoneSet>
+                <BoneSet>
+                    <Name>Sabiroid_LLeg_1_4</Name>
+                    <Bones>Sabiroid_LLeg_1_3 Sabiroid_LLeg_1_4</Bones>
+                    <CollisionRadius>0.1</CollisionRadius>
+                </BoneSet>
+                <BoneSet>
+                    <Name>Sabiroid_LLeg_1_Ankle</Name>
+                    <Bones>Sabiroid_LLeg_1_4 Sabiroid_LLeg_1_Ankle</Bones>
+                    <CollisionRadius>0.1</CollisionRadius>
+                </BoneSet>
+
+                <BoneSet>
+                    <Name>Sabiroid_RLeg_3_1</Name>
+                    <Bones>Sabiroid_Pelvis Sabiroid_RLeg_3_1</Bones>
+                    <CollisionRadius>0.1</CollisionRadius>
+                </BoneSet>
+                <BoneSet>
+                    <Name>Sabiroid_RLeg_3_2</Name>
+                    <Bones>Sabiroid_RLeg_3_1 Sabiroid_RLeg_3_2</Bones>
+                    <CollisionRadius>0.1</CollisionRadius>
+                </BoneSet>
+                <BoneSet>
+                    <Name>Sabiroid_RLeg_3_3</Name>
+                    <Bones>Sabiroid_RLeg_3_2 Sabiroid_RLeg_3_3</Bones>
+                    <CollisionRadius>0.1</CollisionRadius>
+                </BoneSet>
+                <BoneSet>
+                    <Name>Sabiroid_RLeg_3_4</Name>
+                    <Bones>Sabiroid_RLeg_3_3 Sabiroid_RLeg_3_4</Bones>
+                    <CollisionRadius>0.1</CollisionRadius>
+                </BoneSet>
+                <BoneSet>
+                    <Name>Sabiroid_RLeg_3_Ankle</Name>
+                    <Bones>Sabiroid_RLeg_3_4 Sabiroid_RLeg_3_Ankle</Bones>
+                    <CollisionRadius>0.1</CollisionRadius>
+                </BoneSet>
+
+                <BoneSet>
+                    <Name>Sabiroid_RLeg_2_1</Name>
+                    <Bones>Sabiroid_Pelvis Sabiroid_RLeg_2_1</Bones>
+                    <CollisionRadius>0.1</CollisionRadius>
+                </BoneSet>
+                <BoneSet>
+                    <Name>Sabiroid_RLeg_2_2</Name>
+                    <Bones>Sabiroid_RLeg_2_1 Sabiroid_RLeg_2_2</Bones>
+                    <CollisionRadius>0.1</CollisionRadius>
+                </BoneSet>
+                <BoneSet>
+                    <Name>Sabiroid_RLeg_2_3</Name>
+                    <Bones>Sabiroid_RLeg_2_2 Sabiroid_RLeg_2_3</Bones>
+                    <CollisionRadius>0.1</CollisionRadius>
+                </BoneSet>
+                <BoneSet>
+                    <Name>Sabiroid_RLeg_2_4</Name>
+                    <Bones>Sabiroid_RLeg_2_3 Sabiroid_RLeg_2_4</Bones>
+                    <CollisionRadius>0.1</CollisionRadius>
+                </BoneSet>
+                <BoneSet>
+                    <Name>Sabiroid_RLeg_2_Ankle</Name>
+                    <Bones>Sabiroid_RLeg_2_4 Sabiroid_RLeg_2_Ankle</Bones>
+                    <CollisionRadius>0.1</CollisionRadius>
+                </BoneSet>
+
+                <BoneSet>
+                    <Name>Sabiroid_RLeg_1_1</Name>
+                    <Bones>Sabiroid_Pelvis Sabiroid_RLeg_1_1</Bones>
+                    <CollisionRadius>0.1</CollisionRadius>
+                </BoneSet>
+                <BoneSet>
+                    <Name>Sabiroid_RLeg_1_2</Name>
+                    <Bones>Sabiroid_RLeg_1_1 Sabiroid_RLeg_1_2</Bones>
+                    <CollisionRadius>0.1</CollisionRadius>
+                </BoneSet>
+                <BoneSet>
+                    <Name>Sabiroid_RLeg_1_3</Name>
+                    <Bones>Sabiroid_RLeg_1_2 Sabiroid_RLeg_1_3</Bones>
+                    <CollisionRadius>0.1</CollisionRadius>
+                </BoneSet>
+                <BoneSet>
+                    <Name>Sabiroid_RLeg_1_4</Name>
+                    <Bones>Sabiroid_RLeg_1_3 Sabiroid_RLeg_1_4</Bones>
+                    <CollisionRadius>0.1</CollisionRadius>
+                </BoneSet>
+                <BoneSet>
+                    <Name>Sabiroid_RLeg_1_Ankle</Name>
+                    <Bones>Sabiroid_RLeg_1_4 Sabiroid_RLeg_1_Ankle</Bones>
+                    <CollisionRadius>0.1</CollisionRadius>
+                </BoneSet>
+            </RagdollBonesMappings>
+
+            <DeadBodyShape>
+                <BoxShapeScale x="2" y="0.35" z="2" />
+                <RelativeCenterOfMass x="0" y="0" z="0" />
+                <RelativeShapeTranslation x="0" y="-0.5" z="0" />
+                <Friction>20</Friction>
+            </DeadBodyShape>
+
+            <!-- Full = can orient to any surface (walls, ceilings, asteroid faces).
+                 Astronauts use OneAxis. Keep Full for bugs. -->
+            <RotationToSupport>Full</RotationToSupport>
+        </Character>
+
+    </Characters>
+</Definitions>

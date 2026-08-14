@@ -1,0 +1,198 @@
+<?xml version="1.0"?>
+<Definitions xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Definition xsi:type="AnimationControllerDefinition">
+    <Id>
+      <TypeId>MyObjectBuilder_AnimationControllerDefinition</TypeId>
+      <SubtypeId>BugDrone</SubtypeId>
+    </Id>
+
+    <!--
+    ==========================================================================
+    Minimal animation controller - E1.2 starting point.
+
+    Vanilla AC_Spider is 419 lines. This is the smallest thing that is still a
+    valid controller: three states and two variables. Start here, add states.
+
+    IT CURRENTLY POINTS AT VANILLA SPIDER ANIMATIONS ON PURPOSE. That means the
+    file can be loaded and driven TODAY, before any custom model exists, which
+    separates "is my controller XML correct" from "is my export correct". Those
+    two fail in completely different ways and are miserable to debug together.
+
+    TO TEST AS-IS (one line, fully reversible):
+      In Characters_BugColony.sbc change
+        <AnimationController>Space_spider</AnimationController>
+      to
+        <AnimationController>BugDrone</AnimationController>
+      then /bug in game. Expect idle and walk to work, death to play once.
+      Attacks and burrowing will NOT animate - there are no states for them here
+      yet. That is expected, not a failure.
+
+    TO SWITCH TO OUR OWN MODEL, change per node:
+      PathToModel    -> our exported animation .mwm
+      AnimationName  -> the AnimStack name INSIDE that .mwm  (see below)
+
+    ==========================================================================
+    THE ANIMSTACK GOTCHA - read before exporting anything
+
+    <AnimationName> is not a name we choose. It is the FBX AnimStack identifier
+    baked into the exported file by the 3D tool. Vanilla's is
+        AnimStack::Sabiroid_rig_2012_rotated180
+    which is plainly an artefact of Keen's rig file, not a meaningful label.
+
+    Ours will be whatever our exporter produces, and it must match EXACTLY or
+    the node plays nothing - usually with no error at all.
+
+    Note also that vanilla uses TWO different stack names across its clips
+    (..._2012_... and ..._2015_...), so it is not even constant within one
+    creature. Do not assume; check each exported file.
+
+    Use Tools\VRageEditor\ModelViewer.bat to inspect a built .mwm and read its
+    real AnimStack name without launching the game.
+    ==========================================================================
+
+    STATE VARIABLES available in transition conditions (from AC_Spider):
+      speed              current movement speed, driven by the engine
+      dead               1 when the character has died
+      @animationfinished true when the current clip has completed
+      @randomstable      a stable random value, for picking between variants
+
+    Condition Op values seen in vanilla: Equal, Less, Greater, AlwaysTrue
+    Node Type values seen in vanilla: Normal, AnyExceptTarget, PassThrough
+
+    EdPos blocks are editor canvas coordinates. They are cosmetic - the game
+    ignores them - but Tools\VRageEditor\AnimationController.bat uses them for
+    layout, so keep them if you intend to open this in the editor.
+    ==========================================================================
+    -->
+
+    <!-- Foot IK. Bone names here MUST be our rig's ankle bones once we swap the
+         model. Wrong names here do not error, the feet just stop tracking terrain.
+         ChainLength is how many bones up from the foot the solver may move. -->
+    <FootIkChains>
+      <FootIkChain>
+        <FootBone>Sabiroid_RLeg_1_Ankle</FootBone>
+        <ChainLength>4</ChainLength>
+        <AlignBoneWithTerrain>false</AlignBoneWithTerrain>
+      </FootIkChain>
+      <FootIkChain>
+        <FootBone>Sabiroid_LLeg_1_Ankle</FootBone>
+        <ChainLength>4</ChainLength>
+        <AlignBoneWithTerrain>false</AlignBoneWithTerrain>
+      </FootIkChain>
+    </FootIkChains>
+
+    <Layers>
+      <Layer>
+        <Name>Body</Name>
+        <Mode>Replace</Mode>
+        <StateMachine>Body</StateMachine>
+        <InitialSMNode>Idle</InitialSMNode>
+      </Layer>
+    </Layers>
+
+    <StateMachines>
+      <StateMachine>
+        <Name>Body</Name>
+
+        <Nodes>
+
+          <!-- Vanilla does the same trick: idle is the walk clip at Speed 0.
+               Cheap way to get a settled pose without a dedicated idle clip. -->
+          <Node>
+            <Name>Idle</Name>
+            <AnimationTree>
+              <EdPos><X>0</X><Y>0</Y></EdPos>
+              <Child xsi:type="MyObjectBuilder_AnimationTreeNodeTrack">
+                <EdPos><X>250</X><Y>0</Y></EdPos>
+                <PathToModel>Models\Characters\Wildlife\SE_spider_Walk.mwm</PathToModel>
+                <AnimationName>AnimStack::Sabiroid_rig_2012_rotated180</AnimationName>
+                <Loop>true</Loop>
+                <Speed>0</Speed>
+                <Interpolate>true</Interpolate>
+              </Child>
+            </AnimationTree>
+            <EdPos><X>-400</X><Y>-200</Y></EdPos>
+            <Type>Normal</Type>
+          </Node>
+
+          <Node>
+            <Name>Walk</Name>
+            <AnimationTree>
+              <EdPos><X>0</X><Y>0</Y></EdPos>
+              <Child xsi:type="MyObjectBuilder_AnimationTreeNodeTrack">
+                <EdPos><X>250</X><Y>0</Y></EdPos>
+                <PathToModel>Models\Characters\Wildlife\SE_spider_Walk.mwm</PathToModel>
+                <AnimationName>AnimStack::Sabiroid_rig_2012_rotated180</AnimationName>
+                <Loop>true</Loop>
+                <Speed>1</Speed>
+                <Interpolate>true</Interpolate>
+              </Child>
+            </AnimationTree>
+            <EdPos><X>-400</X><Y>0</Y></EdPos>
+            <Type>Normal</Type>
+          </Node>
+
+          <Node>
+            <Name>Death</Name>
+            <AnimationTree>
+              <EdPos><X>0</X><Y>0</Y></EdPos>
+              <Child xsi:type="MyObjectBuilder_AnimationTreeNodeTrack">
+                <EdPos><X>250</X><Y>0</Y></EdPos>
+                <PathToModel>Models\Characters\Animations\Creatures\Spider\SE_spider_Death.mwm</PathToModel>
+                <AnimationName>AnimStack::Sabiroid_rig_2015_rotated180</AnimationName>
+                <Loop>false</Loop>
+                <Speed>1</Speed>
+                <Interpolate>true</Interpolate>
+              </Child>
+            </AnimationTree>
+            <EdPos><X>-400</X><Y>200</Y></EdPos>
+            <Type>Normal</Type>
+          </Node>
+
+          <!-- "AnyExceptTarget" is a virtual source node: a transition FROM it
+               fires from any state except the one being transitioned to. This is
+               how death interrupts whatever was playing. -->
+          <Node>
+            <Name>Any</Name>
+            <EdPos><X>-700</X><Y>0</Y></EdPos>
+            <Type>AnyExceptTarget</Type>
+          </Node>
+
+        </Nodes>
+
+        <Transitions>
+
+          <!-- Death first and at top priority, so it wins over locomotion. -->
+          <Transition From="Any" To="Death" TimeInSec="0.2" Sync="Restart">
+            <Conditions>
+              <Conjunction>
+                <Condition Lhs="dead" Op="Equal" Rhs="1" />
+              </Conjunction>
+            </Conditions>
+            <Priority>1</Priority>
+          </Transition>
+
+          <Transition From="Idle" To="Walk" TimeInSec="0.2" Sync="Restart">
+            <Conditions>
+              <Conjunction>
+                <Condition Lhs="speed" Op="Greater" Rhs="0.1" />
+              </Conjunction>
+            </Conditions>
+            <Priority>2</Priority>
+          </Transition>
+
+          <Transition From="Walk" To="Idle" TimeInSec="0.2" Sync="Restart">
+            <Conditions>
+              <Conjunction>
+                <Condition Lhs="speed" Op="Less" Rhs="0.1" />
+              </Conjunction>
+            </Conditions>
+            <Priority>2</Priority>
+          </Transition>
+
+        </Transitions>
+      </StateMachine>
+    </StateMachines>
+
+  </Definition>
+</Definitions>

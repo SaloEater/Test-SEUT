@@ -1,0 +1,129 @@
+<?xml version="1.0"?>
+<Definitions xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <Prefabs>
+
+        <!--
+        ==========================================================================
+        BugHive_Minimal - Step 3
+
+        Deliberately ugly. Six blocks: a 2x2 armour pad, a charged battery, and a
+        Hive Heart. The point is to prove the encounter pipeline (prefab loads ->
+        spawn group places it -> HiveHeart registers -> HiveManager drives it)
+        BEFORE anyone spends time building a hive that looks like a hive.
+
+        Replacing it later costs one line: point the SpawnGroup's <Prefab SubtypeId>
+        at a real exported blueprint instead.
+
+        ...........................................................................
+        TWO FORMAT RULES, BOTH LEARNED THE HARD WAY:
+
+        1. This file MUST live in Data/Prefabs/, not Data/. A PrefabDefinition
+           directly under Data/ is silently ignored:
+               "Could not spawn prefab BugHive_Minimal."
+
+        2. Grids MUST be wrapped in <CubeGrids>, plural. The singular <CubeGrid>
+           form found in Content/Data/Prefabs/LegacyContent/ is a deprecated schema
+           that modern MyPrefabManager.CreateGridsFromPrefab does not read, and it
+           fails with a bare NullReferenceException rather than anything useful.
+           Do not copy LegacyContent as a template.
+        ...........................................................................
+
+        THE BATTERY IS NOT DECORATION. HiveHeart.IsOperational requires
+        IMyCubeBlock.IsWorking, which requires power. An unpowered hive registers but
+        never spawns anything, which looks exactly like a broken mod.
+
+        Large grid coordinates are block cells, not metres. HiveHeart is Size z=2, so
+        at Min z=0 it occupies cells z=0 AND z=1 - hence the battery sits at x=1.
+        Overlapping blocks make a prefab fail to load.
+        ==========================================================================
+        -->
+
+        <Prefab>
+            <Id>
+                <TypeId>MyObjectBuilder_PrefabDefinition</TypeId>
+                <SubtypeId>BugHive_Minimal</SubtypeId>
+            </Id>
+            <CubeGrids>
+                <CubeGrid>
+                    <EntityId>0</EntityId>
+                    <PersistentFlags>CastShadows InScene</PersistentFlags>
+                    <PositionAndOrientation>
+                        <Position x="0" y="0" z="0" />
+                        <Forward x="0" y="0" z="-1" />
+                        <Up x="0" y="1" z="0" />
+                    </PositionAndOrientation>
+                    <EntityDefinitionId xsi:nil="true" />
+                    <GridSizeEnum>Large</GridSizeEnum>
+
+                    <CubeBlocks>
+
+                        <!-- Armour pad, y=0 -->
+                        <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
+                            <SubtypeName>LargeBlockArmorBlock</SubtypeName>
+                            <Min x="0" y="0" z="0" />
+                            <BlockOrientation Forward="Forward" Up="Up" />
+                            <ColorMaskHSV x="0.33" y="-0.3" z="-0.4" />
+                        </MyObjectBuilder_CubeBlock>
+                        <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
+                            <SubtypeName>LargeBlockArmorBlock</SubtypeName>
+                            <Min x="1" y="0" z="0" />
+                            <BlockOrientation Forward="Forward" Up="Up" />
+                            <ColorMaskHSV x="0.33" y="-0.3" z="-0.4" />
+                        </MyObjectBuilder_CubeBlock>
+                        <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
+                            <SubtypeName>LargeBlockArmorBlock</SubtypeName>
+                            <Min x="0" y="0" z="1" />
+                            <BlockOrientation Forward="Forward" Up="Up" />
+                            <ColorMaskHSV x="0.33" y="-0.3" z="-0.4" />
+                        </MyObjectBuilder_CubeBlock>
+                        <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_CubeBlock">
+                            <SubtypeName>LargeBlockArmorBlock</SubtypeName>
+                            <Min x="1" y="0" z="1" />
+                            <BlockOrientation Forward="Forward" Up="Up" />
+                            <ColorMaskHSV x="0.33" y="-0.3" z="-0.4" />
+                        </MyObjectBuilder_CubeBlock>
+
+                        <!-- Hive Heart, y=1, occupies z=0..1 -->
+                        <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_UpgradeModule">
+                            <SubtypeName>HiveHeart</SubtypeName>
+                            <Min x="0" y="1" z="0" />
+                            <BlockOrientation Forward="Forward" Up="Up" />
+                            <ColorMaskHSV x="0.33" y="-0.1" z="-0.2" />
+                            <CustomName>Hive Heart</CustomName>
+                            <Enabled>true</Enabled>
+                            <ShowOnHUD>false</ShowOnHUD>
+                            <ShowInTerminal>true</ShowInTerminal>
+                        </MyObjectBuilder_CubeBlock>
+
+                        <!-- Power. See the note above - without this the hive is inert. -->
+                        <MyObjectBuilder_CubeBlock xsi:type="MyObjectBuilder_BatteryBlock">
+                            <SubtypeName>LargeBlockBatteryBlock</SubtypeName>
+                            <Min x="1" y="1" z="0" />
+                            <BlockOrientation Forward="Forward" Up="Up" />
+                            <ColorMaskHSV x="0.33" y="-0.3" z="-0.4" />
+                            <CustomName>Hive Power</CustomName>
+                            <Enabled>true</Enabled>
+                            <CurrentStoredPower>3</CurrentStoredPower>
+                            <MaxStoredPower>0</MaxStoredPower>
+                            <ProducerEnabled>true</ProducerEnabled>
+                            <SemiautoEnabled>false</SemiautoEnabled>
+                            <OnlyDischargeEnabled>false</OnlyDischargeEnabled>
+                            <ChargeMode>0</ChargeMode>
+                            <ShowOnHUD>false</ShowOnHUD>
+                            <ShowInTerminal>true</ShowInTerminal>
+                        </MyObjectBuilder_CubeBlock>
+
+                    </CubeBlocks>
+
+                    <IsStatic>true</IsStatic>
+                    <DisplayName>Bug Hive</DisplayName>
+                    <DestructibleBlocks>true</DestructibleBlocks>
+                    <IsRespawnGrid>false</IsRespawnGrid>
+                    <LinearVelocity x="0" y="0" z="0" />
+                    <AngularVelocity x="0" y="0" z="0" />
+                </CubeGrid>
+            </CubeGrids>
+        </Prefab>
+
+    </Prefabs>
+</Definitions>

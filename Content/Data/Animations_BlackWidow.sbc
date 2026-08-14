@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <Animations>
+
+        <!--
+        ==========================================================================
+        Fixing a loose end: Characters_BlackWidow.sbc referenced the animation
+        subtype "BlackWidowWalk" in its AnimationMappings, but nothing declared it.
+
+        Worth being clear about what these are actually for, because it is easy to
+        assume they drive the creature and they do not:
+
+          AnimationDefinition + the character's AnimationMappings serve the
+          "play an animation BY NAME" path - what behaviour tree actions use.
+
+          The AC state machine (AC_BlackWidow.sbc) does NOT read any of this. Its
+          nodes point at .mwm paths directly. Locomotion comes from there.
+
+        So this file matters only when something asks for an animation by logical
+        name. It is cheap to declare and a dangling reference is the sort of thing
+        that fails silently later.
+
+        SupportedSkeletons must match <Skeleton> in Characters_BlackWidow.sbc.
+        Both are arbitrary matched strings; they only have to agree.
+        ==========================================================================
+        -->
+
+        <Animation>
+            <Id>
+                <TypeId>AnimationDefinition</TypeId>
+                <SubtypeId>BlackWidowWalk</SubtypeId>
+            </Id>
+            <DisplayName>BlackWidow Walk</DisplayName>
+            <Description>Walk cycle</Description>
+            <Icon>Textures\GUI\Icons\Fake.dds</Icon>
+            <AnimationModel>Models\Characters\BlackWidow\BlackWidow_walk_forward.mwm</AnimationModel>
+            <ClipIndex>0</ClipIndex>
+            <InfluenceArea>Body</InfluenceArea>
+            <Public>false</Public>
+            <SupportedSkeletons>BlackWidow</SupportedSkeletons>
+        </Animation>
+
+    </Animations>
+</Definitions>
